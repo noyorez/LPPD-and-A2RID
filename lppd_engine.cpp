@@ -4,12 +4,23 @@
 #include <sstream>
 #include <iomanip>
 #include <iostream>
+#include <vector>
+
+struct TrajectoryPoint {
+    double x;
+    double y;
+    double z;
+    long timestamp;
+    std::string hash;
+};
 
 class LPPD_Engine {
-    private :
+    private:
         long id ;   // id of drone
         double grid_size = 1.0;	// defining size of grid cell in m
         std::string salt; // the secret salt provided by A2RID
+        std::vector<TrajectoryPoint> path;  // future path of drone
+        std::vector<std::string> broadcast_window;  // several future steps
 
 	// generating hash with SHA-256
     std::string generate_hash(const std::string& input) {
@@ -33,20 +44,24 @@ class LPPD_Engine {
         return input + salt;
     }
 
+    // automatic id generation during construction
     void set_id() {
         this->id = rand() % 10000;
     }
 
-    public :
-		LPPD_Engine(double size, std::string daily_salt) : grid_size(size), salt(daily_salt) {
-            set_id();
-        }
+    public:
+    // constructor
+	LPPD_Engine(double size, std::string daily_salt) : grid_size(size), salt(daily_salt) {
+        set_id();
+    }
 
+    // getting id of cell, id is long from 0 to 9999, should be adapted in 4-digit for output
     long get_id() {
         return id;
     }
 
-    std::string get_cell_id(double x, double y, double z) {	// getting id of cell
+    // getting id of cell
+    std::string get_cell_id(double x, double y, double z) {
         int cell_x = std::floor(x / grid_size);
         int cell_y = std::floor(y / grid_size);
         int cell_z = std::floor(z / grid_size);
@@ -60,12 +75,51 @@ class LPPD_Engine {
         return generate_hash(payload);
     }
 
-    void listen_and_compare(std::string my_hash, long drone_id, std::string drone_hash) {
+    // compare own hash with other's hash, point on collision
+    void compare(std::string my_hash, long drone_id, std::string drone_hash) {
         if (my_hash == drone_hash) {
-            std::cout << std::setw(4) << std::setfill('0') << id << " : Collision with " << std::setw(4) << std::setfill('0') << drone_id << std::endl;
+            std::cout << std::setw(4) << std::setfill('0') << id << " : Collision with " << std::setw(4) << std::setfill('0') << drone_id << " in " << my_hash <<  std::endl;
         } else {
             std::cout << std::setw(4) << std::setfill('0') << id << " : No collision with " << std::setw(4) << std::setfill('0') << drone_id << std::endl;
         }
+    }
+
+    // generating hash of path point and storing
+    void path_hashing_and_saving(const std::vector<TrajectoryPoint> & raw_path) {
+        this->path = raw_path; // storing to class variable
+        for (auto& point : this->path) { // adding hashed combination of defined path points
+            point.hash = this->generate_proximity_token(point.x, point.y, point.z, point.timestamp);
+        }
+    }
+
+    // returns full path
+    std::vector<TrajectoryPoint> get_path() {
+        return path;
+    }
+
+    // returns only 3 seconds of future path's hash
+    std::vector<std::string> broadcast_path() {
+        this->broadcast_window.clear();
+        long unsigned int window_size = 3;
+        for (long unsigned int i = 0; i < window_size && i < path.size(); i++) { // TODO : d
+            this->broadcast_window.push_back(path[i].hash);
+        }
+        return this->broadcast_window;
+    }
+
+    // compare drone's broadcast window with neighbor's window
+    bool listen_broadcast_and_analyze(const std::vector<std::string> & received_broadcast_window) {
+        bool collision_detected = false;
+        for (const auto& my_hash : broadcast_window) {
+            for (const auto& neighbor_hash : received_broadcast_window) {
+                if (my_hash == neighbor_hash) {
+                    collision_detected = true;
+                    std::cout << get_id() << " : collision in hash : " << my_hash << std::endl;
+                    break;
+                }
+            }
+        }
+        return collision_detected;
     }
 };
 
@@ -74,35 +128,102 @@ int main() {
     long timestamp = 162000; // equal to 16h 20m 0s, e.g. 4h 20m 0s = 042000
     double grid_size = 2.0;
 
+    // creation of drones
     LPPD_Engine drone1 = LPPD_Engine(grid_size, daily_salt);
     LPPD_Engine drone2 = LPPD_Engine(grid_size, daily_salt);
     LPPD_Engine drone3 = LPPD_Engine(grid_size, daily_salt);
+    LPPD_Engine drone4 = LPPD_Engine(grid_size, daily_salt);
+    LPPD_Engine drone5 = LPPD_Engine(grid_size, daily_salt);
 
-    drone1.get_cell_id(30.12, 15.2, 13.37);
+    // agents exchange one hashed path point to test collision detection (drone1 and drone2 should collide)
+    std::cout << "##### Simple example :" << std::endl;
+    std::cout << std::endl;
+
+    // defining one occupied cell for each drone
     std::string hash1 = drone1.generate_proximity_token(30.12, 15.2, 13.37, timestamp);
-
-    drone2.get_cell_id(30.12, 15.2, 13.37);
     std::string hash2 = drone1.generate_proximity_token(30.5, 15.70, 13.2, timestamp);
-
-    drone3.get_cell_id(30.12, 15.2, 13.37);
     std::string hash3 = drone3.generate_proximity_token(14.12, 15.2, 13.37, timestamp);
 
+    // output of id and hash
     std::cout << "drone 1 ("<< drone1.get_id() << ") broadcasts: " << hash1 << std::endl;
     std::cout << "drone 2 ("<< drone2.get_id() << ") broadcasts: " << hash2 << std::endl;
     std::cout << "drone 3 ("<< drone3.get_id() << ") broadcasts: " << hash3 << std::endl;
-
+    std::cout << "drone 4 ("<< drone4.get_id() << ")" << std::endl;
+    std::cout << "drone 5 ("<< drone5.get_id() << ")" << std::endl;
     std::cout << std::endl;
 
-    drone1.listen_and_compare(hash1, drone2.get_id(), hash2);
-    drone1.listen_and_compare(hash1, drone3.get_id(), hash3);
-
+    // each drone checks occupation of same cell    TODO : create drone list and replace with for-for search
+    drone1.compare(hash1, drone2.get_id(), hash2);
+    drone1.compare(hash1, drone3.get_id(), hash3);
     std::cout << std::endl;
 
-    drone2.listen_and_compare(hash2, drone1.get_id(), hash1);
-    drone2.listen_and_compare(hash2, drone3.get_id(), hash3);
-
+    drone2.compare(hash2, drone1.get_id(), hash1);
+    drone2.compare(hash2, drone3.get_id(), hash3);
     std::cout << std::endl;
 
-    drone3.listen_and_compare(hash3, drone1.get_id(), hash1);
-    drone3.listen_and_compare(hash3, drone2.get_id(), hash2);
+    drone3.compare(hash3, drone1.get_id(), hash1);
+    drone3.compare(hash3, drone2.get_id(), hash2);
+    std::cout << std::endl;
+
+    std::cout << "##### Example with full path :" << std::endl; // agents share several future path points
+    std::cout << std::endl;
+
+    std::vector<TrajectoryPoint> path_drone4;    // defining path and timings of drone4
+    path_drone4.push_back({30.5, 15.2, 13.37, 162000, ""});
+    path_drone4.push_back({31.12, 15.2, 13.37, 162001, ""});
+    path_drone4.push_back({31.12, 16.3, 13.37, 162002, ""});    //collision here
+    path_drone4.push_back({31.12, 17.5, 13.37, 162003, ""});
+    path_drone4.push_back({31.12, 17.5, 11.5, 162004, ""});
+    path_drone4.push_back({31.12, 17.5, 9.34, 162005, ""});
+
+    std::cout << "First path point of drone 4 before hash generation :" << std::endl; // output of first path point without hash (drone4)
+    std::cout << path_drone4.front().x << " " << path_drone4.front().y << " " << path_drone4.front().z << " " <<  path_drone4.front().timestamp << " " <<  path_drone4.front().hash << std::endl;
+    std::cout << std::endl;
+
+    drone4.path_hashing_and_saving(path_drone4);    // path hashed and stored in class variable
+
+    std::cout << "First path point of drone 4 after hash generation :" << std::endl;  // output of first path point with hash (drone4)
+    std::cout << drone4.get_path().front().x << " " << drone4.get_path().front().y << " " << drone4.get_path().front().z << " " <<  drone4.get_path().front().timestamp << " " <<  drone4.get_path().front().hash << std::endl;
+    std::cout << std::endl;
+
+    std::cout << "Collision path point of drone 4 :" << std::endl;  // hash of collision point
+    std::cout << drone4.get_path()[2].x << " " << drone4.get_path()[2].y << " " << drone4.get_path()[2].z << " " <<  drone4.get_path()[2].timestamp << " " <<  drone4.get_path()[2].hash << std::endl;
+    std::cout << std::endl;
+
+    std::vector<TrajectoryPoint> path_drone5;    // defining path and timings of drone5
+    path_drone5.push_back({34.5, 20.7, 9.37, 162000, ""});
+    path_drone5.push_back({32.6, 18.5, 10.37, 162001, ""});
+    path_drone5.push_back({31.12, 16.3, 13.37, 162002, ""});    //collision here
+    path_drone5.push_back({28.2, 14.23, 15.37, 162003, ""});
+    path_drone5.push_back({25.8, 10.5, 18.5, 162004, ""});
+    path_drone5.push_back({22.0, 7.7, 20.34, 162005, ""});
+
+    std::cout << "First path point of drone 5 before hash generation :" << std::endl; // output of first path point without hash (drone5)
+    std::cout << path_drone5.front().x << " " << path_drone5.front().y << " " << path_drone5.front().z << " " <<  path_drone5.front().timestamp << " " <<  path_drone5.front().hash << std::endl;
+    std::cout << std::endl;
+
+    drone5.path_hashing_and_saving(path_drone5);    // path hashed and stored in class variable
+
+    std::cout << "First path point of drone 5 after hash generation :" << std::endl;  // output of first path point with hash (drone5)
+    std::cout << drone5.get_path().front().x << " " << drone5.get_path().front().y << " " << drone5.get_path().front().z << " " <<  drone5.get_path().front().timestamp << " " <<  drone5.get_path().front().hash << std::endl;
+    std::cout << std::endl;
+
+    std::cout << "Collision path point of drone 5 :" << std::endl;  // hash of collision point
+    std::cout << drone5.get_path()[2].x << " " << drone5.get_path()[2].y << " " << drone5.get_path()[2].z << " " <<  drone5.get_path()[2].timestamp << " " <<  drone5.get_path()[2].hash << std::endl;
+    std::cout << std::endl;
+
+    //generating broadcast windows, exchanging hashes and detecting collision
+    std::vector<std::string> path_window_drone4 = drone4.broadcast_path();
+    std::vector<std::string> path_window_drone5 = drone5.broadcast_path();
+    if(!drone4.listen_broadcast_and_analyze(path_window_drone5)){
+        std::cout << "No collision detected" << std::endl;
+    }else {
+        std::cout << "Collision detected" << std::endl;
+    }
+
+    if(!drone5.listen_broadcast_and_analyze(path_window_drone4)) {
+            std::cout << "No collision detected" << std::endl;
+    }else {
+        std::cout << "Collision detected" << std::endl;
+    }
 }
