@@ -5,13 +5,14 @@
 #include <iomanip>
 #include <iostream>
 #include <vector>
+#include <random>
 
 struct TrajectoryPoint {
-    double x;
-    double y;
-    double z;
-    long timestamp;
-    std::string hash;
+    double x;   // X-axis coordinate
+    double y;   // Y-axis coordinate
+    double z;   // Z-axis coordinate
+    long timestamp; // time, when drone will be in x y z
+    std::string hash;   // hash of coordinates and timestamp combination
 };
 
 class LPPD_Engine {
@@ -46,7 +47,10 @@ class LPPD_Engine {
 
     // automatic id generation during construction
     void set_id() {
-        this->id = rand() % 10000;
+        std::random_device rd;
+        std::mt19937 gen(rd());
+        std::uniform_int_distribution<> distrib(0, 9999);
+        this->id = distrib(gen);
     }
 
     public:
@@ -78,9 +82,9 @@ class LPPD_Engine {
     // compare own hash with other's hash, point on collision
     void compare(std::string my_hash, long drone_id, std::string drone_hash) {
         if (my_hash == drone_hash) {
-            std::cout << std::setw(4) << std::setfill('0') << id << " : Collision with " << std::setw(4) << std::setfill('0') << drone_id << " in " << my_hash <<  std::endl;
+            std::cout << id << " : Collision with " << drone_id << " in " << my_hash <<  std::endl;
         } else {
-            std::cout << std::setw(4) << std::setfill('0') << id << " : No collision with " << std::setw(4) << std::setfill('0') << drone_id << std::endl;
+            std::cout << id << " : No collision with " << drone_id << std::endl;
         }
     }
 
@@ -217,13 +221,13 @@ int main() {
     std::vector<std::string> path_window_drone5 = drone5.broadcast_path();
     if(!drone4.listen_broadcast_and_analyze(path_window_drone5)){
         std::cout << "No collision detected" << std::endl;
-    }else {
+    } else {
         std::cout << "Collision detected" << std::endl;
     }
 
     if(!drone5.listen_broadcast_and_analyze(path_window_drone4)) {
             std::cout << "No collision detected" << std::endl;
-    }else {
+    } else {
         std::cout << "Collision detected" << std::endl;
     }
 }
