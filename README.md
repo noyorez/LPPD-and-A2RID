@@ -8,7 +8,7 @@ In this architecture:
 ## Requirements
 To compile and run this project, you need a Linux environment with the following installed:
 - `g++` (GCC compiler)
-- `openssl` (specifically the development headers, e.g., `openssl-devel` or `libssl-dev`)
+- `openssl`
 
 ## Building and Running
 **1. Compile the LPPD Engine:**
