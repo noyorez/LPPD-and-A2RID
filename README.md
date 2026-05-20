@@ -1,5 +1,5 @@
 # LPPD and A2RID
-This project focuses on fusion of **Lightweight Privacy-Preserving Proximity Discovery (LPPD)** for remotely-controlled drones with **Anonymous Direct Authentication and Remote Identification (A2RID)**.
+This project focuses on fusion of [**Lightweight Privacy-Preserving Proximity Discovery (LPPD)**](https://dl.acm.org/doi/abs/10.1145/3627106.3627174) for remotely-controlled drones with [**Anonymous Direct Authentication and Remote Identification (A2RID)**](https://ieeexplore.ieee.org/document/10029376).
 
 In this architecture:
 * **LPPD** acts as navigation and collision-avoidance protocol, using lightweight SHA-256 hashing to detect proximity without broadcasting raw coordinates.
