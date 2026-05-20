@@ -46,12 +46,6 @@ class LPPD_Engine {
         return id;
     }
 
-    std::string get_id_formatted() {
-        std::stringstream ss;
-        ss << std::setw(4) << std::setfill('0') << id;
-        return ss.str();
-    }
-
     std::string get_cell_id(double x, double y, double z) {	// getting id of cell
         int cell_x = std::floor(x / grid_size);
         int cell_y = std::floor(y / grid_size);
