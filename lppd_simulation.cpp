@@ -187,7 +187,7 @@ int main() {
     path_drone8.push_back({10.0, 15.0, 10.0, 162001, ""});
     path_drone8.push_back({10.0, 20.0, 10.0, 162002, ""});
     path_drone8.push_back({10.0, 25.0, 10.0, 162003, ""});
-    path_drone8.push_back({10.0, 29.0, 10.0, 162004, ""});    // being too close here
+    path_drone8.push_back({10.0, 29.9, 10.0, 162004, ""});    // being too close here
     path_drone8.push_back({10.0, 35.0, 10.0, 162005, ""});
     path_drone8.push_back({10.0, 40.0, 10.0, 162006, ""});
     path_drone8.push_back({10.0, 45.0, 10.0, 162007, ""});

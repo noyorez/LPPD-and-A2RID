@@ -13,7 +13,7 @@ To compile and run this project, you need a Linux environment with the following
 ## Building and Running
 **1. Compile the LPPD Engine and Simulation:**
 ``` bash
-g++  g++ lppd_simulation.cpp -Wall -o lppd_sim -lcrypto
+g++ lppd_simulation.cpp -Wall -o lppd_sim -lcrypto
 ```
 
 **2. Execute Simulation :**
