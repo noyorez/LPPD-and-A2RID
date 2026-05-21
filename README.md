@@ -11,12 +11,12 @@ To compile and run this project, you need a Linux environment with the following
 - `openssl`
 
 ## Building and Running
-**1. Compile the LPPD Engine:**
+**1. Compile the LPPD Engine and Simulation:**
 ``` bash
-g++ lppd_engine.cpp -Wall -o lppd_engn -lcrypto
+g++  g++ lppd_simulation.cpp -Wall -o lppd_sim -lcrypto
 ```
 
 **2. Execute Simulation :**
 ``` bash
-./lppd_engn
+./lppd_sim
 ```
