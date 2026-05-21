@@ -72,11 +72,71 @@ class LPPD_Engine {
         return std::to_string(cell_x) + "," + std::to_string(cell_y) + "," + std::to_string(cell_z);
     }
 
-	// generating of hashed position with expected time
+	// generating hashed position with expected time
     std::string generate_proximity_token(double x, double y, double z, long time) {
         std::string cell_id = get_cell_id(x, y, z);
         std::string payload = cell_id + "_" + std::to_string(time);
         return generate_hash(payload);
+    }
+
+	// generating hashed position with expected time, in case of being close to neighbor cells, hash of those cells would be generated
+    std::vector<std::string> generate_neighborhood_tokens(double x, double y, double z, long time) {
+        std::vector<std::string> tokens;    // list of current cell and close cell hashes
+        double r_min = 1;   // minimal distance not considered critical
+
+        // finding center of actual cell
+        int center_x = std::floor(x / grid_size);
+        int center_y = std::floor(y / grid_size);
+        int center_z = std::floor(z / grid_size);
+
+        // local position in cell
+        double local_x = x - (center_x * grid_size);
+        double local_y = y - (center_y * grid_size);
+        double local_z = z - (center_z * grid_size);
+
+        // markers of border proximity
+        int dx_min = 0;
+        int dx_max = 0;
+        int dy_min = 0;
+        int dy_max = 0;
+        int dz_min = 0;
+        int dz_max = 0;
+
+        // detecting X-axis border proximity
+        if(local_x < r_min) {
+            dx_min = -1;
+        }
+        if(local_x > grid_size - r_min) {
+            dx_max = 1;
+        }
+
+        // detecting Y-axis border proximity
+        if(local_y < r_min) {
+            dy_min = -1;
+        }
+        if(local_y > grid_size - r_min) {
+            dy_max = 1;
+        }
+
+        // detecting Z-axis border proximity
+        if(local_z < r_min) {
+            dz_min = -1;
+        }
+        if(local_z > grid_size - r_min) {
+            dz_max = 1;
+        }
+
+        // cycle of position verification and close cell's hash generating
+        for(int dx = dx_min; dx <= dx_max; dx++) {
+            for(int dy = dy_min; dy <= dy_max; dy++) {
+                for(int dz = dz_min; dz <= dz_max; dz++) {
+                    std::string neighbor_cell_id = std::to_string(center_x + dx) + "," + std::to_string(center_y + dy) + "," + std::to_string(center_z + dz);
+                    std::string payload = neighbor_cell_id + "_" + std::to_string(time);
+                    tokens.push_back(generate_hash(payload));
+                }
+            }
+        }
+        return tokens;
     }
 
     // compare own hash with other's hash, point on collision
@@ -113,17 +173,19 @@ class LPPD_Engine {
 
     // compare drone's broadcast window with neighbor's window
     bool listen_broadcast_and_analyze(const std::deque<std::string> & received_broadcast_window) {
-        bool collision_detected = false;
-        for (const auto& my_hash : broadcast_window) {
-            for (const auto& neighbor_hash : received_broadcast_window) {
-                if (my_hash == neighbor_hash) {
-                    collision_detected = true;
-                    std::cout << get_id() << " : collision in hash : " << my_hash << std::endl;
-                    break;
+        long unsigned int window_size = 3;
+        for (long unsigned int i = 0; i < window_size && i < path.size(); i++) {
+            std::vector<std::string> my_neighborhood = generate_neighborhood_tokens(path[i].x, path[i].y, path[i].z, path[i].timestamp);
+            for (const auto& my_hash : my_neighborhood) {
+                for (const auto& neighbor_hash : received_broadcast_window) {
+                    if (my_hash == neighbor_hash) {
+                        std::cout << id << " : Collision risk detected at " << path[i].x << " " << path[i].y << " " << path[i].z << " " << path[i].timestamp << std::endl;
+                        return true;
+                    }
                 }
             }
         }
-        return collision_detected;
+        return false;
     }
 
     // moving broadcast window
@@ -147,6 +209,8 @@ int main() {
     LPPD_Engine drone5 = LPPD_Engine(grid_size, daily_salt);
     LPPD_Engine drone6 = LPPD_Engine(grid_size, daily_salt);
     LPPD_Engine drone7 = LPPD_Engine(grid_size, daily_salt);
+    LPPD_Engine drone8 = LPPD_Engine(grid_size, daily_salt);
+    LPPD_Engine drone9 = LPPD_Engine(grid_size, daily_salt);
 
     // agents exchange one hashed path point to test collision detection (drone1 and drone2 should collide)
     std::cout << "##### Simple example :" << std::endl;
@@ -165,6 +229,8 @@ int main() {
     std::cout << "drone 5 ("<< drone5.get_id() << ")" << std::endl;
     std::cout << "drone 6 ("<< drone6.get_id() << ")" << std::endl;
     std::cout << "drone 7 ("<< drone7.get_id() << ")" << std::endl;
+    std::cout << "drone 8 ("<< drone8.get_id() << ")" << std::endl;
+    std::cout << "drone 9 ("<< drone9.get_id() << ")" << std::endl;
     std::cout << std::endl;
 
     // each drone checks occupation of same cell    TODO : create drone list and replace with for-for search
@@ -184,12 +250,12 @@ int main() {
     std::cout << std::endl;
 
     std::deque<TrajectoryPoint> path_drone4;    // defining path and timings for drone4
-    path_drone4.push_back({30.5, 15.2, 13.37, 162000, ""});
+    path_drone4.push_back({30.5,  15.2, 13.37, 162000, ""});
     path_drone4.push_back({31.12, 15.2, 13.37, 162001, ""});
     path_drone4.push_back({31.12, 16.3, 13.37, 162002, ""});    //collision here
     path_drone4.push_back({31.12, 17.5, 13.37, 162003, ""});
-    path_drone4.push_back({31.12, 17.5, 11.5, 162004, ""});
-    path_drone4.push_back({31.12, 17.5, 9.34, 162005, ""});
+    path_drone4.push_back({31.12, 17.5, 11.5,  162004, ""});
+    path_drone4.push_back({31.12, 17.5, 9.34,  162005, ""});
 
     std::cout << "First path point of drone 4 before hash generation :" << std::endl; // output of first path point without hash (drone4)
     std::cout << path_drone4.front().x << " " << path_drone4.front().y << " " << path_drone4.front().z << " " <<  path_drone4.front().timestamp << " " <<  path_drone4.front().hash << std::endl;
@@ -206,12 +272,12 @@ int main() {
     std::cout << std::endl;
 
     std::deque<TrajectoryPoint> path_drone5;    // defining path and timings for drone5
-    path_drone5.push_back({34.5, 20.7, 9.37, 162000, ""});
-    path_drone5.push_back({32.6, 18.5, 10.37, 162001, ""});
-    path_drone5.push_back({31.12, 16.3, 13.37, 162002, ""});    //collision here
-    path_drone5.push_back({28.2, 14.23, 15.37, 162003, ""});
-    path_drone5.push_back({25.8, 10.5, 18.5, 162004, ""});
-    path_drone5.push_back({22.0, 7.7, 20.34, 162005, ""});
+    path_drone5.push_back({34.5,  20.7,  9.37,  162000, ""});
+    path_drone5.push_back({32.6,  18.5,  10.37, 162001, ""});
+    path_drone5.push_back({31.12, 16.3,  13.37, 162002, ""});    //collision here
+    path_drone5.push_back({28.2,  14.23, 15.37, 162003, ""});
+    path_drone5.push_back({25.8,  10.5,  18.5,  162004, ""});
+    path_drone5.push_back({22.0,  7.7,   20.34, 162005, ""});
 
     std::cout << "First path point of drone 5 before hash generation :" << std::endl; // output of first path point without hash (drone5)
     std::cout << path_drone5.front().x << " " << path_drone5.front().y << " " << path_drone5.front().z << " " <<  path_drone5.front().timestamp << " " <<  path_drone5.front().hash << std::endl;
@@ -308,4 +374,68 @@ int main() {
         drone6.next_step();
         drone7.next_step();
     }
+
+    // Situation where drones are at boundaries of neighbor cells, and actually are too close
+    std::cout << "##### Example with different cells, but close distance :" << std::endl;
+
+    std::deque<TrajectoryPoint> path_drone8;   // defining path and timings for drone8
+    path_drone8.push_back({10.0, 10.0, 10.0, 162000, ""});
+    path_drone8.push_back({10.0, 15.0, 10.0, 162001, ""});
+    path_drone8.push_back({10.0, 20.0, 10.0, 162002, ""});
+    path_drone8.push_back({10.0, 25.0, 10.0, 162003, ""});
+    path_drone8.push_back({10.0, 29.0, 10.0, 162004, ""});    // being too close here
+    path_drone8.push_back({10.0, 35.0, 10.0, 162005, ""});
+    path_drone8.push_back({10.0, 40.0, 10.0, 162006, ""});
+    path_drone8.push_back({10.0, 45.0, 10.0, 162007, ""});
+    path_drone8.push_back({10.0, 50.0, 10.0, 162008, ""});
+    path_drone8.push_back({10.0, 55.0, 10.0, 162009, ""});
+    path_drone8.push_back({10.0, 60.0, 10.0, 162010, ""});
+
+    std::deque<TrajectoryPoint> path_drone9;   // defining path and timings for drone9
+    path_drone9.push_back({30.0, 30.0, 10.0, 162000, ""});
+    path_drone9.push_back({25.0, 30.0, 10.0, 162001, ""});
+    path_drone9.push_back({20.0, 30.0, 10.0, 162002, ""});
+    path_drone9.push_back({15.0, 30.0, 10.0, 162003, ""});
+    path_drone9.push_back({9.9,  30.0, 10.0, 162004, ""});    // being too close here
+    path_drone9.push_back({5.0,  30.0, 10.0, 162005, ""});
+    path_drone9.push_back({0.0,  30.0, 10.0, 162006, ""});
+    path_drone9.push_back({0.0,  25.0, 10.0, 162007, ""});
+    path_drone9.push_back({0.0,  20.0, 10.0, 162008, ""});
+    path_drone9.push_back({0.0,  15.0, 10.0, 162009, ""});
+    path_drone9.push_back({0.0,  10.0, 10.0, 162010, ""});
+
+    // drones receive paths and process them
+    drone8.path_hashing_and_saving(path_drone8);
+    drone9.path_hashing_and_saving(path_drone9);
+
+    total_steps = std::max(drone8.get_path().size(), drone9.get_path().size());
+
+    // start of simulation with several steps
+    for(long unsigned int step=0; step < total_steps; step++) {
+        std::cout << "Step " << step << " :" << std::endl;
+
+        std::deque<std::string> path_window_drone8 = drone8.broadcast_path();
+        std::deque<std::string> path_window_drone9 = drone9.broadcast_path();
+
+        if(!drone8.listen_broadcast_and_analyze(path_window_drone9)){
+            std::cout << "No collision detected" << std::endl;
+            std::cout << std::endl;
+        } else {
+            std::cout << "Collision detected" << std::endl;
+            std::cout << std::endl;
+        }
+
+        if(!drone9.listen_broadcast_and_analyze(path_window_drone8)) {
+                std::cout << "No collision detected" << std::endl;
+                std::cout << std::endl;
+        } else {
+            std::cout << "Collision detected" << std::endl;
+            std::cout << std::endl;
+        }
+
+        // drones moving their broadcast window further
+        drone8.next_step();
+        drone9.next_step();
+    }
+
 }
