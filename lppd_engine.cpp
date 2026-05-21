@@ -4,7 +4,7 @@
 #include <sstream>
 #include <iomanip>
 #include <iostream>
-#include <vector>
+#include <deque>
 #include <random>
 
 struct TrajectoryPoint {
@@ -20,8 +20,8 @@ class LPPD_Engine {
         long id ;   // id of drone
         double grid_size = 1.0;	// defining size of grid cell in m
         std::string salt; // the secret salt provided by A2RID
-        std::vector<TrajectoryPoint> path;  // future path of drone
-        std::vector<std::string> broadcast_window;  // several future steps
+        std::deque<TrajectoryPoint> path;  // future path of drone
+        std::deque<std::string> broadcast_window;  // several future steps
 
 	// generating hash with SHA-256
     std::string generate_hash(const std::string& input) {
@@ -89,7 +89,7 @@ class LPPD_Engine {
     }
 
     // generating hash of path point and storing
-    void path_hashing_and_saving(const std::vector<TrajectoryPoint> & raw_path) {
+    void path_hashing_and_saving(const std::deque<TrajectoryPoint> & raw_path) {
         this->path = raw_path; // storing to class variable
         for (auto& point : this->path) { // adding hashed combination of defined path points
             point.hash = this->generate_proximity_token(point.x, point.y, point.z, point.timestamp);
@@ -97,12 +97,12 @@ class LPPD_Engine {
     }
 
     // returns full path
-    std::vector<TrajectoryPoint> get_path() {
+    std::deque<TrajectoryPoint> get_path() {
         return path;
     }
 
     // returns only 3 seconds of future path's hash
-    std::vector<std::string> broadcast_path() {
+    std::deque<std::string> broadcast_path() {
         this->broadcast_window.clear();
         long unsigned int window_size = 3;
         for (long unsigned int i = 0; i < window_size && i < path.size(); i++) { // TODO : d
@@ -112,7 +112,7 @@ class LPPD_Engine {
     }
 
     // compare drone's broadcast window with neighbor's window
-    bool listen_broadcast_and_analyze(const std::vector<std::string> & received_broadcast_window) {
+    bool listen_broadcast_and_analyze(const std::deque<std::string> & received_broadcast_window) {
         bool collision_detected = false;
         for (const auto& my_hash : broadcast_window) {
             for (const auto& neighbor_hash : received_broadcast_window) {
@@ -126,8 +126,11 @@ class LPPD_Engine {
         return collision_detected;
     }
 
+    // moving broadcast window
     void next_step() {
-        path.erase(path.begin());
+        if (!path.empty()) {
+            path.pop_front();
+        }
     }
 };
 
@@ -180,7 +183,7 @@ int main() {
     std::cout << "##### Example with static broadcast window :" << std::endl; // agents share several future path points
     std::cout << std::endl;
 
-    std::vector<TrajectoryPoint> path_drone4;    // defining path and timings for drone4
+    std::deque<TrajectoryPoint> path_drone4;    // defining path and timings for drone4
     path_drone4.push_back({30.5, 15.2, 13.37, 162000, ""});
     path_drone4.push_back({31.12, 15.2, 13.37, 162001, ""});
     path_drone4.push_back({31.12, 16.3, 13.37, 162002, ""});    //collision here
@@ -202,7 +205,7 @@ int main() {
     std::cout << drone4.get_path()[2].x << " " << drone4.get_path()[2].y << " " << drone4.get_path()[2].z << " " <<  drone4.get_path()[2].timestamp << " " <<  drone4.get_path()[2].hash << std::endl;
     std::cout << std::endl;
 
-    std::vector<TrajectoryPoint> path_drone5;    // defining path and timings for drone5
+    std::deque<TrajectoryPoint> path_drone5;    // defining path and timings for drone5
     path_drone5.push_back({34.5, 20.7, 9.37, 162000, ""});
     path_drone5.push_back({32.6, 18.5, 10.37, 162001, ""});
     path_drone5.push_back({31.12, 16.3, 13.37, 162002, ""});    //collision here
@@ -225,8 +228,8 @@ int main() {
     std::cout << std::endl;
 
     //generating broadcast windows, exchanging hashes and detecting collision
-    std::vector<std::string> path_window_drone4 = drone4.broadcast_path();
-    std::vector<std::string> path_window_drone5 = drone5.broadcast_path();
+    std::deque<std::string> path_window_drone4 = drone4.broadcast_path();
+    std::deque<std::string> path_window_drone5 = drone5.broadcast_path();
 
     if(!drone4.listen_broadcast_and_analyze(path_window_drone5)){
         std::cout << "No collision detected" << std::endl;
@@ -246,7 +249,7 @@ int main() {
 
     std::cout << "##### Example with longer path and moving broadcast window :" << std::endl;
 
-    std::vector<TrajectoryPoint> path_drone6;   // defining path and timings for drone6
+    std::deque<TrajectoryPoint> path_drone6;   // defining path and timings for drone6
     path_drone6.push_back({10.0, 10.0, 10.0, 162000, ""});
     path_drone6.push_back({10.0, 15.0, 10.0, 162001, ""});
     path_drone6.push_back({10.0, 20.0, 10.0, 162002, ""});
@@ -259,7 +262,7 @@ int main() {
     path_drone6.push_back({10.0, 55.0, 10.0, 162009, ""});
     path_drone6.push_back({10.0, 60.0, 10.0, 162010, ""});
 
-    std::vector<TrajectoryPoint> path_drone7;   // defining path and timings for drone6
+    std::deque<TrajectoryPoint> path_drone7;   // defining path and timings for drone6
     path_drone7.push_back({30.0, 30.0, 10.0, 162000, ""});
     path_drone7.push_back({25.0, 30.0, 10.0, 162001, ""});
     path_drone7.push_back({20.0, 30.0, 10.0, 162002, ""});
@@ -278,11 +281,12 @@ int main() {
 
     size_t total_steps = std::max(drone6.get_path().size(), drone7.get_path().size());
 
+    // start of simulation with several steps
     for(long unsigned int step=0; step < total_steps; step++) {
         std::cout << "Step " << step << " :" << std::endl;
 
-        std::vector<std::string> path_window_drone6 = drone6.broadcast_path();
-        std::vector<std::string> path_window_drone7 = drone7.broadcast_path();
+        std::deque<std::string> path_window_drone6 = drone6.broadcast_path();
+        std::deque<std::string> path_window_drone7 = drone7.broadcast_path();
 
         if(!drone6.listen_broadcast_and_analyze(path_window_drone7)){
             std::cout << "No collision detected" << std::endl;
@@ -300,6 +304,7 @@ int main() {
             std::cout << std::endl;
         }
 
+        // drones moving their broadcast window further
         drone6.next_step();
         drone7.next_step();
     }
