@@ -24,3 +24,8 @@ g++ lppd_simulation.cpp -Wall -o lppd_sim -lcrypto
 ``` bash
 ./lppd_sim
 ```
+
+``` bash
+chmod +x build.sh
+./build
+```
