@@ -216,13 +216,12 @@ int main(int argc, char *argv[]) {
 
         // Message
         string mes;
-        int drone_id = 3405691582; // Static ID
+        uint32_t drone_id = 3405691582; // Static ID
 
         // Timestamp
         time_t result = std::time(nullptr);
         int ts = result; // Put the timestamp in 4 bytes
 
-        // ...
         const unsigned char id_bytes[4] = {(drone_id >> 24), (drone_id >> 16), (drone_id >> 8), (drone_id >> 0)}; // STATIC ID
         const char latb[4] = {(lat >> 24), (lat >> 16), (lat >> 8), (lat >> 0)};                                  // Drone Latitude
         const char lonb[4] = {(lon >> 24), (lon >> 16), (lon >> 8), (lon >> 0)};                                  // Drone Longitude
