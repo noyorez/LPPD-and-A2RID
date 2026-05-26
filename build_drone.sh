@@ -2,6 +2,13 @@
 
 DRONE_ID="105171"
 
+# DRONE_ID=$1
+# if [ -z "$DRONE_ID" ]; then
+#     echo -e "\tERROR: You must provide a Drone ID!"
+#     echo -e "\tUsage: ./build_drone.sh <DRONE_ID>"
+#     exit 1
+# fi
+
 echo -e " A2RID Simulation: Drone Initialization"
 
 DRONE_DIR="Environment/Drones/drone_${DRONE_ID}"

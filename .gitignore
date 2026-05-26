@@ -18,3 +18,7 @@ Environment/Drones/drone_105171/sign
 Environment/Drones/drone_105171/secret_signing_key_i.txt
 Environment/Drones/drone_105171/public_key.txt
 .vscode
+safe_telemetry.txt
+lppd/lppd_engine.o
+sign
+lppd/lppd_engine

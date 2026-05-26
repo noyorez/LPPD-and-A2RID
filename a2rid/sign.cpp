@@ -4,84 +4,24 @@
 
 #include <ctime>
 #include <chrono>
-#include <mavsdk/mavsdk.h>
-#include <mavsdk/plugins/telemetry/telemetry.h>
 #include <cstdint>
 #include <future>
 #include <thread>
 #include <fcntl.h>
+#include <fstream>
+#include <sstream>
+#include <iostream>
 
 #include "auxiliary.h"
 #include "arid_pdu.h"
 
 using namespace std::chrono;
 using namespace std;
-using namespace mavsdk;
 using namespace Tins;
 
-std::shared_ptr<System> get_system(Mavsdk &mavsdk)
-{
-    std::cout << "Waiting to discover system...\n";
-    auto prom = std::promise<std::shared_ptr<System>>{};
-    auto fut = prom.get_future();
 
-    // We wait for new systems to be discovered, once we find one that has an
-    // autopilot, we decide to use it.
-    mavsdk.subscribe_on_new_system([&mavsdk, &prom]()
-                                   {
-        auto system = mavsdk.systems().back();
-
-        if (system->has_autopilot()) {
-            std::cout << "Discovered autopilot\n";
-
-            // Unsubscribe again as we only want to find one system.
-            //mavsdk.subscribe_on_new_system(nullptr);
-            prom.set_value(system);
-        } });
-
-    // We usually receive heartbeats at 1Hz, therefore we should find a
-    // system after around 3 seconds max, surely.
-    if (fut.wait_for(seconds(3)) == std::future_status::timeout)
-    {
-        std::cerr << "No autopilot found.\n";
-        return {};
-    }
-
-    // Get discovered system now.
-    return fut.get();
-}
-
-static bool _received_position = false;
-void print_position(Telemetry::RawGps position)
-{
-    std::cout << "lat: " << position.latitude_deg << " deg, "
-              << "lon: " << position.longitude_deg << " deg, "
-              << "alt: " << position.absolute_altitude_m << " m, "
-              << "speed: " << position.velocity_m_s << " m/s" << '\n';
-    _received_position = true;
-}
-
-int main(int argc, char *argv[])
-{
-    // Initialize MAVSDK
-    Mavsdk mavsdk;
-    ConnectionResult connection_result = mavsdk.add_any_connection("udp://:14540");
-
-    if (connection_result != ConnectionResult::Success)
-    {
-        std::cerr << "Connection failed: " << connection_result << '\n';
-        return 1;
-    }
-
-    auto system = get_system(mavsdk);
-    if (!system)
-    {
-        return 1;
-    }
-
-    auto telemetry = std::make_shared<Telemetry>(system);
-
-    int lat, lon, alt, speed, cog;
+int main(int argc, char *argv[]) {
+    int lat = 0, lon = 0, alt = 0, speed = 0, cog = 0;
 
     // Pairing
     pairing_t pairing;
@@ -254,17 +194,24 @@ int main(int argc, char *argv[])
         element_pow_zn(R5, y2, rv);
         element_mul(R5, R5, tmp2_s); // R5 = y3^(rv*H(T1||T2||T3))
 
-        // Get GPS and Drone Parameters
-        while (_received_position == false)
-        {
-            telemetry->subscribe_raw_gps([&](Telemetry::RawGps position)
-                                         {
-            lat     = static_cast<int>(position.latitude_deg * 1e6);
-            lon     = static_cast<int>(position.longitude_deg * 1e6);
-            alt     = static_cast<int>(position.absolute_altitude_m * 1e6);
-            speed   = static_cast<int>(position.velocity_m_s * 1e6);
-            cog     = static_cast<int>(position.cog_deg * 1e6);
-            print_position(position); });
+        bool data_loaded = false;
+        while (!data_loaded) {
+            std::ifstream telemetry_file("../../../safe_telemetry.txt");
+            std::string line;
+            if (telemetry_file.is_open() && std::getline(telemetry_file, line) && !line.empty()) {
+                std::stringstream ss(line);
+                std::string token;
+                lat = static_cast<int>(48.665553 * 1e6);
+                lon = static_cast<int>(6.157109 * 1e6);
+                alt = static_cast<int>(100 * 1e6);
+                speed = 0;
+                cog = 0;
+                data_loaded = true;
+                telemetry_file.close();
+            } else {
+                std::cout << "Waiting for LPPD to write safe_telemetry.txt..." << std::endl;
+                std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            }
         }
 
         // Message
@@ -379,15 +326,12 @@ int main(int argc, char *argv[])
         radio.flags(FCS);
 
         PacketSender sender(argv[1]);
-        // for (int32_t i = 0; i < mes.size(); ++i)
-        // {
-        //     printf("%hhx", mes[i]);
-        // }
-        //cout << std::endl;
         sender.send(radio, argv[1]);
-        //sleep(1); // According to the RemoteID specifications
-        _received_position == false;
+        std::cout << "[ wlp8s0 ] Broadcasted A2RID Packet -> Drone: " << drone_id
+                  << " | Lat: " << (lat / 1e6)
+                  << " | Lon: " << (lon / 1e6)
+                  << " | Alt: " << (alt / 1e6) << "m" << std::endl;
+        std::this_thread::sleep_for(std::chrono::seconds(1));
     }
-
     return 0;
 }

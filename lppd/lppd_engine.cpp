@@ -6,6 +6,7 @@
 #include <iostream>
 #include <deque>
 #include <random>
+#include <vector>
 
 struct TrajectoryPoint {
     double x;   // X-axis coordinate
