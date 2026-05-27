@@ -1,17 +1,32 @@
+#include "lppd_engine.cpp"
 #include <iostream>
 #include <fstream>
 #include <thread>
 #include <chrono>
 #include <cmath>
-#include "lppd_engine.cpp"
 
-int main() {
-    std::string daily_salt = "somerandomsymbols";
+int main(int argc, char* argv[]) {
+    std::string drone_id = (argc > 1) ? argv[1] : "105171";
+    std::string daily_salt = "";    // no salt from the box
+    std::cout << "[DRONE " << drone_id << "] Booting up... waiting for Authority Authentication." << std::endl;
+
+    bool authenticated = false; // drone considered not authenticated from the box
+    std::string salt_filename = "salt_" + drone_id + ".txt";
+
+    while (!authenticated) {
+        std::ifstream salt_file(salt_filename);
+        if (salt_file.is_open() && std::getline(salt_file, daily_salt) && !daily_salt.empty()) {
+            std::cout << "[DRONE " << drone_id << "] ACCESS GRANTED! Received Daily Salt: " << daily_salt << std::endl;
+            authenticated = true;
+            salt_file.close();
+        } else {
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        }
+    }
+
     double grid_size = 2.0;
     LPPD_Engine live_drone = LPPD_Engine(grid_size, daily_salt);
-
-    std::cout << "[LPPD ENGINE] Live Flight Engine Started. ID: " << live_drone.get_id() << std::endl;
-    std::cout << "[LPPD ENGINE] Writing telemetry to safe_telemetry.txt..." << std::endl;
+    std::cout << "[LPPD ENGINE] Flight Engine Started." << std::endl;
 
     double base_lat = 48.665553;
     double base_lon = 6.157109;

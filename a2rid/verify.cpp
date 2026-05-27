@@ -90,7 +90,8 @@ int main(int argc, char *argv[])
     // std::cout << diff.count() << "s\n";
 
     // Networking Part
-    Allocators::register_allocator<Dot1Q, AridPDU>(0xa21d);
+    Allocators::register_allocator<EthernetII, AridPDU>(0xa21d);
+    Allocators::register_allocator<SLL, AridPDU>(0xa21d);
     SnifferConfiguration config;        // Comment the config part if you want to test in local
     config.set_direction(PCAP_D_IN);
     config.set_immediate_mode(true);
@@ -104,7 +105,7 @@ int main(int argc, char *argv[])
         try
         {
             Packet pkt(sniffer.next_packet());
-            std::cout << "." << std::flush; // printing dots in same line in case of unknown packets
+            // std::cout << "." << std::flush; // printing dots in same line in case of unknown packets
             const AridPDU &arid = pkt.pdu()->rfind_pdu<AridPDU>();
             if (arid.pdu_type() == PDU::USER_DEFINED_PDU)
             {
@@ -227,8 +228,19 @@ int main(int argc, char *argv[])
                 if (cmp_value_1 == 0 && cmp_value_2 == 0) {
                     uint32_t extracted_id = (buffer[0] << 24) | (buffer[1] << 16) | (buffer[2] << 8) | buffer[3];
                     std::cout << GREEN << "\n[ V ] Valid Signature! Drone ID: " << extracted_id << RESET << std::endl;
+                    std::string real_drone_id = std::to_string(extracted_id);
+                    std::string secret_salt = "SuperSecretSalt228";
+                    std::string filename = "../../salt_" + real_drone_id + ".txt";
+                    std::ofstream saltfile(filename);
+                    if (saltfile.is_open()) {
+                        saltfile << secret_salt;
+                        saltfile.close();
+                        std::cout << GREEN << "      -> [AUTHORITY] Access Granted. Salt distributed to Drone " << real_drone_id << "." << RESET << std::endl;
+                    } else {
+                        std::cout << RED << "      -> [!] Error writing salt file!" << RESET << std::endl;
+                    }
                 } else {
-                    std::cout << RED << "[ X ] Signature Not Valid" << RESET << std::endl;
+                    std::cout << RED << "\n[ X ] Signature Not Valid. Access Denied." << RESET << std::endl;
                 }
             }
         }

@@ -25,7 +25,14 @@ Environment/Drones/drone_105171/sign
 Environment/Drones/drone_105171/secret_signing_key_i.txt
 Environment/Drones/drone_105171/public_key.txt
 Environment/Drones/drone_105171/param/a.param
+Environment/Drones/drone_impostor/param/a.param
+Environment/Drones/drone_impostor/public_key.txt
+Environment/Drones/drone_impostor/secret_signing_key_i.txt
 Environment/Police/opening_key.txt
 Environment/Police/public_key.txt
 Environment/Police/verify
 Environment/Police/param/a.param
+Environment/Drones/drone_2024/public_key.txt
+Environment/Drones/drone_2024/secret_signing_key_i.txt
+Environment/Drones/drone_2024/param/a.param
+salt_105171.txt

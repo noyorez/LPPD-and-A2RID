@@ -220,7 +220,7 @@ int main(int argc, char *argv[]) {
 
         // Message
         string mes;
-        uint32_t drone_id = 3405691582; // Static ID
+        uint32_t drone_id = 105171;
 
         // Timestamp
         time_t result = std::time(nullptr);
@@ -311,25 +311,31 @@ int main(int argc, char *argv[]) {
         mes.append(reinterpret_cast<char *>(&sign_len), sizeof sign_len); // Signature Len
 
         // ARID^2 Protocol - Networking Part
-        Allocators::register_allocator<Dot1Q, AridPDU>(0xa21d);
+        Allocators::register_allocator<EthernetII, AridPDU>(0xa21d);
         vector<uint8_t> payload(mes.begin(), mes.end());
         payload.insert(payload.end(), sign.begin(), sign.end());
 
-        Dot11Data data = Dot11Data() / SNAP() / AridPDU(payload.data(), payload.size());
-
-        data.addr1(Dot11::BROADCAST);
-        data.addr2("00:c0:ca:af:60:ef");
-        data.addr3(data.addr2());
-
-        RadioTap radio = RadioTap() / data;
-        radio.antenna(0);
-        radio.db_signal(20);
-        radio.dbm_signal(20);
-        Tins::RadioTap::FrameFlags FCS;
-        radio.flags(FCS);
-
         PacketSender sender(argv[1]);
-        sender.send(radio, argv[1]);
+
+        // SMART NETWORKING: Check if we are on Loopback or Real Wi-Fi
+        if (std::string(argv[1]) == "lo") {
+            EthernetII eth = EthernetII("ff:ff:ff:ff:ff:ff", "00:c0:ca:af:60:ef") / AridPDU(payload.data(), payload.size());
+            eth.payload_type(0xa21d);
+            sender.send(eth, argv[1]);
+        } else {
+            Dot11Data data = Dot11Data() / SNAP() / AridPDU(payload.data(), payload.size());
+            data.addr1(Dot11::BROADCAST);
+            data.addr2("00:c0:ca:af:60:ef");
+            data.addr3(data.addr2());
+
+            RadioTap radio = RadioTap() / data;
+            radio.antenna(0);
+            radio.db_signal(20);
+            radio.dbm_signal(20);
+            Tins::RadioTap::FrameFlags FCS;
+            radio.flags(FCS);
+            sender.send(radio, argv[1]);
+        }
         std::cout << "[ wlp8s0 ] Broadcasted A2RID Packet -> Drone: " << drone_id
                   << " | Lat: " << (lat / 1e6)
                   << " | Lon: " << (lon / 1e6)
