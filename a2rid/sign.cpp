@@ -200,16 +200,20 @@ int main(int argc, char *argv[]) {
             std::string line;
             if (telemetry_file.is_open() && std::getline(telemetry_file, line) && !line.empty()) {
                 std::stringstream ss(line);
-                std::string token;
-                lat = static_cast<int>(48.665553 * 1e6);
-                lon = static_cast<int>(6.157109 * 1e6);
-                alt = static_cast<int>(100 * 1e6);
-                speed = 0;
-                cog = 0;
-                data_loaded = true;
+                double parsed_lat, parsed_lon, parsed_alt;
+                char comma;
+                if (ss >> parsed_lat >> comma >> parsed_lon >> comma >> parsed_alt) {
+                    lat = static_cast<int>(parsed_lat * 1e6);
+                    lon = static_cast<int>(parsed_lon * 1e6);
+                    alt = static_cast<int>(parsed_alt * 1e6);
+                    speed = 15; // giving a fake speed of 15m/s
+                    cog = 90;   // heading East
+                    data_loaded = true;
+                }
                 telemetry_file.close();
-            } else {
-                std::cout << "Waiting for LPPD to write safe_telemetry.txt..." << std::endl;
+            }
+            if (!data_loaded) {
+                std::cout << "Waiting for LPPD to write valid safe_telemetry.txt..." << std::endl;
                 std::this_thread::sleep_for(std::chrono::milliseconds(500));
             }
         }
