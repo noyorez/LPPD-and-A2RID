@@ -22,3 +22,10 @@ safe_telemetry.txt
 lppd/lppd_engine.o
 sign
 lppd/lppd_engine
+Environment/Police/opening_key.txt
+.gitignore
+Environment/Police/public_key.txt
+Environment/Police/param/a.param
+Environment/Police/verify
+a2rid/open
+a2rid/verify
