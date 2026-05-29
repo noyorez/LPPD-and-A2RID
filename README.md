@@ -8,32 +8,42 @@ In this architecture:
 ## Requirements
 To compile and run this project, you need a Linux environment with the following installed:
 - `g++` (GCC compiler)
-- `openssl`
+- `openssl` / `libcrypto`
 - `[MAVSDK C++ Library]`(https://mavsdk.mavlink.io/main/en/cpp/)
 - `[PBC Cryptography Library]`(https://crypto.stanford.edu/pbc/times.html)
 - `[libtins]`(https://libtins.github.io/)
 - `[gps-sdr-sim]`(https://github.com/osqzss/gps-sdr-sim)
+- `gmp` (GNU Multiple Precision Arithmetic Library)
 
-## Building and Running
-**1. Compile the LPPD Engine and Simulation:**
-``` bash
-g++ lppd_simulation.cpp -Wall -o lppd_sim -lcrypto
-```
-Compile LPPD Engine:
+## Building the Environment
+The simulation uses shell scripts to create a structured environment representing the different actors in the airspace: the Authority, the Manufacturer, the Drones, and the Police Radar.
+
+To generate the cryptographic keys, register the drones, and compile all necessary C++ binaries from scratch, run the master rebuild script:
+
 ```bash
-g++ -std=c++17 -c lppd_engine.cpp -o lppd_engine.o
+chmod +x rebuild_world.sh
+./rebuild_world.sh
 ```
-**2. Execute Simulation :**
-``` bash
-./lppd_sim
-```
-Bash files for execution:
-- build_authority.sh (creating Trusted Registration Authority)
-- build_manufacturer.sh (creating manufacturer, to initiate new drones)
-- build_drone.sh (initiation of drone)
-- build.sh (creating authority, manufacturer and one drone)
+(Note: You can also build components individually using build_authority.sh, build_manufacturer.sh, build_drone.sh, and build_police.sh).
 
-``` bash
-chmod +x build.sh
-./build
+## Running the Simulation
+This project includes a live presentation mode that simulates a Zero-Trust Airspace. It boots a Police Radar, two authorized drones, and one rogue (impostor) drone.
+
+To run the live demonstration:
+```bash
+chmod +x presentation.sh
+sudo ./presentation.sh
+```
+(Sudo is required because the libtins sniffer must bind to the network interface).
+
+### Expected Behavior in Presentation Mode:
+1) Police Radar (verify.cpp): Actively sniffs the local interface (lo by default) for A2RID packets.
+2) Authorized Drones (105171, 202428): Broadcast their initial A2RID handshake. The Police Radar verifies their group signatures, grants access, and distributes the daily salt. The drones then activate their LPPD engines, isolate their telemetry streams, and broadcast secured grid hashes.
+3) Rogue Drone (888888): Attempts to bypass the Police handshake and inject telemetry using a fake salt. The Police Radar instantly detects the cryptographic mismatch via the Fiat-Shamir heuristic and actively rejects the drone from the airspace.
+
+## Manual LPPD Testing
+If you wish to test the underlying LPPD collision detection logic without the A2RID networking overhead, you can compile and run the standalone simulation:
+```bash
+g++ -std=c++17 lppd_simulation.cpp -o lppd_sim -lcrypto
+./lppd_sim
 ```
