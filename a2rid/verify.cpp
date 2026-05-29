@@ -214,8 +214,9 @@ int main(int argc, char *argv[])
 
                 std::vector<char> salted_payload(recv_payload, recv_payload + sizeof(recv_payload));
                 std::ifstream check_salt_file(filename);
-                if (check_salt_file.good()) { // Only expect the salt if we have already issued it
+                if (check_salt_file.is_open()) { // Only expect the salt if we have already issued it
                     salted_payload.insert(salted_payload.end(), expected_salt.begin(), expected_salt.end());
+                    check_salt_file.close();
                 }
                 check_salt_file.close();
 

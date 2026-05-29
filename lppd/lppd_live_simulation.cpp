@@ -34,27 +34,24 @@ int main(int argc, char* argv[]) {
     double alt = 100.0;
     double time_step = 0.0;
 
-    while (true) { // infinite Live Flight Loop
+while (true) { // infinite Live Flight Loop
         // flying in a slow circle
         double current_lat = base_lat + (sin(time_step) * 0.001);
         double current_lon = base_lon + (cos(time_step) * 0.001);
         long current_timestamp = std::time(nullptr); // Real world time
+        std::string lppd_hash = live_drone.generate_proximity_token(current_lat, current_lon, alt, current_timestamp);
 
         std::string tmp_filename = "telemetry_tmp_" + drone_id + ".txt";
-        std::string target_filename = "safe_telemetry.txt";
+        std::string target_filename = "safe_telemetry_" + drone_id + ".txt";
         std::ofstream outfile(tmp_filename, std::ios::trunc);
         if (outfile.is_open()) {
             outfile << current_lat << "," << current_lon << "," << alt << "\n";
             outfile.close();
             if (std::rename(tmp_filename.c_str(), target_filename.c_str()) == 0) {
-                std::cout << " -> Wrote: " << current_lat << ", " << current_lon << ", " << alt << std::endl;
-            } else {
-                std::cerr << "Error: Could not rename temporary telemetry file." << std::endl;
+                std::cout << " -> Wrote Raw GPS: " << current_lat << ", " << current_lon << ", " << alt << std::endl;
+                std::cout << " -> LPPD Grid Hash: " << lppd_hash.substr(0, 16) << "... [Secured]" << std::endl;
             }
-        } else {
-            std::cerr << "Error: Could not open " << tmp_filename << std::endl;
         }
-
         time_step += 0.1;
         std::this_thread::sleep_for(std::chrono::seconds(1));
     }

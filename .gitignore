@@ -40,3 +40,15 @@ Environment/Drones/drone_888888/param/a.param
 Environment/Drones/drone_888888/public_key.txt
 Environment/Drones/drone_888888/sign_impostor
 Environment/Drones/drone_888888/secret_signing_key_i.txt
+a2rid/sign_compiled
+Environment/Manufacturer/output_keys/secret_signing_key_impostor.txt
+Environment/Drones/drone_impostor/sign_impostor
+Environment/Manufacturer/output_keys/secret_signing_key_2024.txt
+salt_888888.txt
+safe_telemetry_888888.txt
+safe_telemetry_105171.txt
+salt_2024.txt
+safe_telemetry_2024.txt
+a2rid/sign_impostor_compiled
+salt_202428.txt
+safe_telemetry_202428.txt

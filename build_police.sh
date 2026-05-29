@@ -14,9 +14,8 @@ cp Environment/Authority/opening_key.txt Environment/Police/
 
 echo -e "\t[3/3] Compiling 'verify' (Sniffer) and 'open' (Decryptor)..."
 # verify needs libtins to sniff the airwaves
-g++ -std=c++17 -I. a2rid/verify.cpp a2rid/auxiliary.cpp a2rid/sha1/*.cpp a2rid/base58/*.cpp -o Environment/Police/verify -lpbc -lgmp -ltins
-# open only does math, no networking required
-g++ -std=c++17 -I. a2rid/open.cpp a2rid/auxiliary.cpp a2rid/sha1/*.cpp a2rid/base58/*.cpp -o Environment/Police/open -lpbc -lgmp
+g++ -std=c++17 -Wno-narrowing -I. a2rid/verify.cpp a2rid/auxiliary.cpp a2rid/sha1/*.cpp a2rid/base58/*.cpp -o Environment/Police/verify -lpbc -lgmp -ltins
+g++ -std=c++17 -Wno-narrowing -I. a2rid/open.cpp a2rid/auxiliary.cpp a2rid/sha1/*.cpp a2rid/base58/*.cpp -o Environment/Police/open -lpbc -lgmp -ltins
 
 echo ""
 echo -e "\tSUCCESS! Police Environment is ready."

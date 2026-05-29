@@ -11,7 +11,6 @@
 #include <fstream>
 #include <sstream>
 #include <iostream>
-
 #include "auxiliary.h"
 #include "arid_pdu.h"
 
@@ -19,8 +18,14 @@ using namespace std::chrono;
 using namespace std;
 using namespace Tins;
 
-
 int main(int argc, char *argv[]) {
+    if (argc < 3) {
+        std::cerr << "Usage: sudo ./sign <interface> <drone_id>" << std::endl;
+        return 1;
+    }
+    std::string interface = argv[1];
+    uint32_t drone_id = std::stoul(argv[2]);
+
     int lat = 0, lon = 0, alt = 0, speed = 0, cog = 0;
 
     // Pairing
@@ -33,21 +38,8 @@ int main(int argc, char *argv[]) {
         pbc_die("input error");
     pairing_init_set_buf(pairing, param, count);
 
-    // Public key
-    element_t gt;
-    element_t g;
-    element_t X;
-    element_t Y;
-    element_t h;
-    element_t y1;
-    element_t y2;
-    element_t y3;
-
-    // Secret Signing Key
-    element_t ai;
-    element_t bi;
-    element_t ci;
-    element_t ki;
+    element_t gt, g, X, Y, h, y1, y2, y3;   // Public key
+    element_t ai, bi, ci, ki;   // Secret Signing Key
     element_init_G1(ai, pairing);
     element_init_G1(bi, pairing);
     element_init_G1(ci, pairing);
@@ -84,13 +76,7 @@ int main(int argc, char *argv[]) {
     string gsk_i = strStream.str();          // str holds the content of the file
     Auxiliary::SetSecretSigning(gsk_i, ki, ai, bi, ci);
 
-    element_t r1, r2; // r r' (in the signature generation)
-    element_t T1, T2, T3, T4;
-    element_t T5, T6, T7;
-    element_t member_Pi2;
-    element_t u;
-    element_t H;
-
+    element_t r1, r2, T1, T2, T3, T4, T5, T6, T7, member_Pi2, u, H;
     // Initialize Elements for 1. and 2. Signature Generation
     element_init_GT(member_Pi2, pairing);
     element_init_Zr(r1, pairing);
@@ -104,6 +90,8 @@ int main(int argc, char *argv[]) {
     element_init_G1(T7, pairing);
     element_init_Zr(u, pairing);
     element_init_Zr(H, pairing);
+
+    bool first_run = true;
 
     // auto start = high_resolution_clock::now();
     for (;;)
@@ -158,12 +146,7 @@ int main(int argc, char *argv[]) {
         element_random(rm);
         element_random(rv);
 
-        element_t R1;
-        element_t R2;
-        element_t R3;
-        element_t R4;
-        element_t R5;
-
+        element_t R1, R2, R3, R4, R5;
         element_init_GT(R1, pairing);
         element_init_GT(R2, pairing);
         element_init_GT(R3, pairing);
@@ -194,37 +177,42 @@ int main(int argc, char *argv[]) {
         element_pow_zn(R5, y2, rv);
         element_mul(R5, R5, tmp2_s); // R5 = y3^(rv*H(T1||T2||T3))
 
-        bool data_loaded = false;
-        while (!data_loaded) {
-            std::ifstream telemetry_file("../../../safe_telemetry.txt");
-            std::string line;
-            if (telemetry_file.is_open() && std::getline(telemetry_file, line) && !line.empty()) {
-                std::stringstream ss(line);
-                double parsed_lat, parsed_lon, parsed_alt;
-                char comma;
-                if (ss >> parsed_lat >> comma >> parsed_lon >> comma >> parsed_alt) {
-                    lat = static_cast<int>(parsed_lat * 1e6);
-                    lon = static_cast<int>(parsed_lon * 1e6);
-                    alt = static_cast<int>(parsed_alt * 1e6);
-                    speed = 15; // giving a fake speed of 15m/s
-                    cog = 90;   // heading East
-                    data_loaded = true;
+        if (first_run) {
+            lat = 48665553;
+            lon = 6157109;
+            alt = 100000000;
+            speed = 15;
+            cog = 90;
+            first_run = false;
+        } else {
+            std::string filename = "../../../safe_telemetry_" + std::to_string(drone_id) + ".txt";
+            bool data_loaded = false;
+            while (!data_loaded) {
+                std::ifstream telemetry_file(filename);
+                std::string line;
+                if (telemetry_file.is_open() && std::getline(telemetry_file, line) && !line.empty()) {
+                    std::stringstream ss(line);
+                    double parsed_lat, parsed_lon, parsed_alt;
+                    char comma;
+                    if (ss >> parsed_lat >> comma >> parsed_lon >> comma >> parsed_alt) {
+                        lat = static_cast<int>(parsed_lat * 1e6);
+                        lon = static_cast<int>(parsed_lon * 1e6);
+                        alt = static_cast<int>(parsed_alt * 1e6);
+                        speed = 15;
+                        cog = 90;
+                        data_loaded = true;
+                    }
+                    telemetry_file.close();
                 }
-                telemetry_file.close();
-            }
-            if (!data_loaded) {
-                std::cout << "Waiting for LPPD to write valid safe_telemetry.txt..." << std::endl;
-                std::this_thread::sleep_for(std::chrono::milliseconds(500));
+                if (!data_loaded) {
+                    std::cout << "Waiting for LPPD telemetry..." << std::endl;
+                    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+                }
             }
         }
 
-        // Message
-        string mes;
-        uint32_t drone_id = 105171;
-
-        // Timestamp
-        time_t result = std::time(nullptr);
-        int ts = result; // Put the timestamp in 4 bytes
+        string mes; // Message
+        int ts = std::time(nullptr); // Timestamp
 
         const unsigned char id_bytes[4] = {(drone_id >> 24), (drone_id >> 16), (drone_id >> 8), (drone_id >> 0)}; // STATIC ID
         const char latb[4] = {(lat >> 24), (lat >> 16), (lat >> 8), (lat >> 0)};                                  // Drone Latitude
@@ -239,7 +227,8 @@ int main(int argc, char *argv[]) {
         const char es_bytes[1] = {0x01};
 
         std::string daily_salt = "";
-        std::ifstream salt_file("../../../salt_105171.txt");
+        std::string salt_filename = "../../../salt_" + std::to_string(drone_id) + ".txt";
+        std::ifstream salt_file(salt_filename);
         if (salt_file.is_open()) {
             std::getline(salt_file, daily_salt);
             salt_file.close();
@@ -324,13 +313,12 @@ int main(int argc, char *argv[]) {
         vector<uint8_t> payload(mes.begin(), mes.end());
         payload.insert(payload.end(), sign.begin(), sign.end());
 
-        PacketSender sender(argv[1]);
-
+        PacketSender sender(interface);
         // SMART NETWORKING: Check if we are on Loopback or Real Wi-Fi
-        if (std::string(argv[1]) == "lo") {
+        if (interface == "lo") {
             EthernetII eth = EthernetII("ff:ff:ff:ff:ff:ff", "00:c0:ca:af:60:ef") / AridPDU(payload.data(), payload.size());
             eth.payload_type(0xa21d);
-            sender.send(eth, argv[1]);
+            sender.send(eth, interface);
         } else {
             Dot11Data data = Dot11Data() / SNAP() / AridPDU(payload.data(), payload.size());
             data.addr1(Dot11::BROADCAST);
@@ -338,17 +326,10 @@ int main(int argc, char *argv[]) {
             data.addr3(data.addr2());
 
             RadioTap radio = RadioTap() / data;
-            radio.antenna(0);
-            radio.db_signal(20);
-            radio.dbm_signal(20);
-            Tins::RadioTap::FrameFlags FCS;
-            radio.flags(FCS);
-            sender.send(radio, argv[1]);
+            radio.flags(Tins::RadioTap::FrameFlags());
+            sender.send(radio, interface);
         }
-        std::cout << "[ lo ] Broadcasted A2RID Packet -> Drone: " << drone_id
-                  << " | Lat: " << (lat / 1e6)
-                  << " | Lon: " << (lon / 1e6)
-                  << " | Alt: " << (alt / 1e6) << "m" << std::endl;
+        std::cout << "[ " << interface << " ] Broadcasted A2RID Packet -> Drone: " << drone_id << " | Lat: " << (lat / 1e6) << " | Lon: " << (lon / 1e6) << " | Alt: " << (alt / 1e6) << "m" << std::endl;
         std::this_thread::sleep_for(std::chrono::seconds(1));
     }
     return 0;
