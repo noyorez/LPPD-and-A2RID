@@ -36,3 +36,7 @@ Environment/Drones/drone_2024/public_key.txt
 Environment/Drones/drone_2024/secret_signing_key_i.txt
 Environment/Drones/drone_2024/param/a.param
 salt_105171.txt
+Environment/Drones/drone_888888/param/a.param
+Environment/Drones/drone_888888/public_key.txt
+Environment/Drones/drone_888888/sign_impostor
+Environment/Drones/drone_888888/secret_signing_key_i.txt

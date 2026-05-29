@@ -4,6 +4,7 @@
 #include <thread>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 
 int main(int argc, char* argv[]) {
     std::string drone_id = (argc > 1) ? argv[1] : "105171";
@@ -39,16 +40,19 @@ int main(int argc, char* argv[]) {
         double current_lon = base_lon + (cos(time_step) * 0.001);
         long current_timestamp = std::time(nullptr); // Real world time
 
-        // std::string safe_hash = live_drone.generate_proximity_token(current_lat, current_lon, alt, current_timestamp);
-
-        // write exact coordinates to the text file for A2RID to read
-        std::ofstream outfile("safe_telemetry.txt", std::ios::trunc); // trunc overwrites the file cleanly
+        std::string tmp_filename = "telemetry_tmp_" + drone_id + ".txt";
+        std::string target_filename = "safe_telemetry.txt";
+        std::ofstream outfile(tmp_filename, std::ios::trunc);
         if (outfile.is_open()) {
             outfile << current_lat << "," << current_lon << "," << alt << "\n";
             outfile.close();
-            std::cout << " -> Wrote: " << current_lat << ", " << current_lon << ", " << alt << std::endl;
+            if (std::rename(tmp_filename.c_str(), target_filename.c_str()) == 0) {
+                std::cout << " -> Wrote: " << current_lat << ", " << current_lon << ", " << alt << std::endl;
+            } else {
+                std::cerr << "Error: Could not rename temporary telemetry file." << std::endl;
+            }
         } else {
-            std::cerr << "Error: Could not open safe_telemetry.txt" << std::endl;
+            std::cerr << "Error: Could not open " << tmp_filename << std::endl;
         }
 
         time_step += 0.1;

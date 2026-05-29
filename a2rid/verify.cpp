@@ -98,7 +98,7 @@ int main(int argc, char *argv[])
     // config.set_rfmon(true);          // SIOCGIWPRIV: Argument list too long
     Sniffer sniffer(argv[1], config);
 
-    std::cout << "[ wlp8s0 ] Police Radar ACTIVE. Listening for A2RID packets..." << std::endl;
+    std::cout << "[ lo ] Police Radar ACTIVE. Listening for A2RID packets..." << std::endl;
 
     for (;;)
     {
@@ -207,8 +207,19 @@ int main(int argc, char *argv[])
                 element_t check_c_H;
                 element_init_Zr(check_c_H, pairing);
 
-                Auxiliary::Hash_C(check_c_H, R1_, R2_, R3_, R4_, R5_, g, gt, X, Y, h, y1, y2, y3, (char *)recv_payload, sizeof(recv_payload));
-                // Auxiliary::Hash_C(check_c_H, R1_, R2_, R3_, R4_, R5_, g, gt, X, Y, h, y1, y2, y3, (char *)mes.c_str(), mes.length());
+                uint32_t extracted_id = (buffer[0] << 24) | (buffer[1] << 16) | (buffer[2] << 8) | buffer[3];
+                std::string real_drone_id = std::to_string(extracted_id);
+                std::string expected_salt = "SuperSecretSalt228";
+                std::string filename = "../../salt_" + real_drone_id + ".txt";
+
+                std::vector<char> salted_payload(recv_payload, recv_payload + sizeof(recv_payload));
+                std::ifstream check_salt_file(filename);
+                if (check_salt_file.good()) { // Only expect the salt if we have already issued it
+                    salted_payload.insert(salted_payload.end(), expected_salt.begin(), expected_salt.end());
+                }
+                check_salt_file.close();
+
+                Auxiliary::Hash_C(check_c_H, R1_, R2_, R3_, R4_, R5_, g, gt, X, Y, h, y1, y2, y3, salted_payload.data(), salted_payload.size());
 
                 // check e(T 5 , Y ) == e(g, T 6 )
                 element_t check_1;
@@ -226,14 +237,10 @@ int main(int argc, char *argv[])
                 // cmp_value_2
                 cmp_value_2 = element_cmp(check_1, check_2); // 0==success
                 if (cmp_value_1 == 0 && cmp_value_2 == 0) {
-                    uint32_t extracted_id = (buffer[0] << 24) | (buffer[1] << 16) | (buffer[2] << 8) | buffer[3];
                     std::cout << GREEN << "\n[ V ] Valid Signature! Drone ID: " << extracted_id << RESET << std::endl;
-                    std::string real_drone_id = std::to_string(extracted_id);
-                    std::string secret_salt = "SuperSecretSalt228";
-                    std::string filename = "../../salt_" + real_drone_id + ".txt";
                     std::ofstream saltfile(filename);
                     if (saltfile.is_open()) {
-                        saltfile << secret_salt;
+                        saltfile << expected_salt;
                         saltfile.close();
                         std::cout << GREEN << "      -> [AUTHORITY] Access Granted. Salt distributed to Drone " << real_drone_id << "." << RESET << std::endl;
                     } else {

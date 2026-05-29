@@ -236,7 +236,14 @@ int main(int argc, char *argv[]) {
         const char lonub[4] = {(lon >> 24), (lon >> 16), (lon >> 8), (lon >> 0)};                                 // UAS Longitude
         const char altub[4] = {(alt >> 24), (alt >> 16), (alt >> 8), (alt >> 0)};                                 // UAS Altitude
         const char tsb[4] = {(ts >> 24), (ts >> 16), (ts >> 8), (ts >> 0)};                                       // Timestamp
-        const char es_bytes[1] = {0x01};                                                                          // Emergency Code
+        const char es_bytes[1] = {0x01};
+
+        std::string daily_salt = "";
+        std::ifstream salt_file("../../../salt_105171.txt");
+        if (salt_file.is_open()) {
+            std::getline(salt_file, daily_salt);
+            salt_file.close();
+        }
 
         char message[41] = {
             (drone_id >> 24), (drone_id >> 16), (drone_id >> 8), (drone_id >> 0), // Static ID
@@ -251,6 +258,9 @@ int main(int argc, char *argv[]) {
             (ts >> 24), (ts >> 16), (ts >> 8), (ts >> 0),                         // Timestamp
             0x01                                                                  // Emergency Code
         };
+
+        std::vector<char> salted_message(message, message + sizeof(message));
+        salted_message.insert(salted_message.end(), daily_salt.begin(), daily_salt.end());
 
         mes.append(reinterpret_cast<const char *>(id_bytes), sizeof(id_bytes) / sizeof(id_bytes[0]));
         mes.append(reinterpret_cast<const char *>(latb), sizeof(latb) / sizeof(latb[0]));
@@ -269,8 +279,7 @@ int main(int argc, char *argv[]) {
         // compute c_H
         element_t c_H;
         element_init_Zr(c_H, pairing);
-        // Auxiliary::Hash_C(c_H,R1,R2,R3,R4,R5,g,gt,X,Y,h,y1,y2,y3, (char*)mes.data(), mes.length());
-        Auxiliary::Hash_C(c_H, R1, R2, R3, R4, R5, g, gt, X, Y, h, y1, y2, y3, (char *)message, sizeof(message));
+        Auxiliary::Hash_C(c_H, R1, R2, R3, R4, R5, g, gt, X, Y, h, y1, y2, y3, salted_message.data(), salted_message.size());
 
         element_t Sp, Sm, Sv;
         element_init_Zr(Sp, pairing);
@@ -336,7 +345,7 @@ int main(int argc, char *argv[]) {
             radio.flags(FCS);
             sender.send(radio, argv[1]);
         }
-        std::cout << "[ wlp8s0 ] Broadcasted A2RID Packet -> Drone: " << drone_id
+        std::cout << "[ lo ] Broadcasted A2RID Packet -> Drone: " << drone_id
                   << " | Lat: " << (lat / 1e6)
                   << " | Lon: " << (lon / 1e6)
                   << " | Alt: " << (alt / 1e6) << "m" << std::endl;
