@@ -5,12 +5,12 @@ while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 
 trap 'echo -e "\n[!] Presentation Terminated. Shutting down airspace..."; kill 0' EXIT
 
-NC = '\033[0m'
-BLUE = '\033[1;34m'
-GREEN = '\033[1;32m'
-CYAN = '\033[1;36m'
-RED = '\033[1;31m'
-YELLOW = '\033[1;33m'
+NC='\033[0m'
+BLUE='\033[1;34m'
+GREEN='\033[1;32m'
+CYAN='\033[1;36m'
+RED='\033[1;31m'
+YELLOW='\033[1;33m'
 
 clear
 echo -e "${BLUE}================================================================${NC}"
@@ -57,8 +57,7 @@ sleep 2
 echo -e "${YELLOW}>>> Booting Rogue Drone (ID: 888888)...${NC}"
 echo "F4K3-5417-0F-F4K3-DR0N3" > salt_888888.txt
 # echo "SuperSecretSalt228" > salt_888888.txt # uncomment to test case, when malicious drone got actual salt for SHA-256
-
-NewSuperSecretSalt228
+echo "NoValidSingingKey" > Environment/Drones/drone_impostor/secret_signing_key_i.txt
 
 ./lppd/live_engine 888888 2>&1 | awk -v prefix="${RED}[LPPD-FAKE]${NC}" '{print prefix " " $0}' &
 cd Environment/Drones/drone_impostor/

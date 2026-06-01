@@ -232,7 +232,7 @@ int main(int argc, char *argv[]) {
         //     salt_file.close();
         // }
 
-        std::string daily_salt = "F4K3-541T";
+        std::string daily_salt = "F4K3-5417-0F-F4K3-DR0N3";
 
         char message[41] = {
             (drone_id >> 24), (drone_id >> 16), (drone_id >> 8), (drone_id >> 0), // Static ID
