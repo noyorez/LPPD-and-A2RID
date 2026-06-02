@@ -93,9 +93,64 @@ int main(int argc, char *argv[]) {
 
     bool first_run = true;
 
+    // UNCOMMENT FOR BENCHMARK
+    // std::ofstream csv_file("sign_benchmark_results_" + std::to_string(drone_id) + ".csv");
+    // if (csv_file.is_open()) {
+    //     csv_file << "Iteration,Time_us\n";
+    // } else {
+    //     std::cerr << "Warning: Could not open CSV file for logging." << std::endl;
+    // }
+
     // auto start = high_resolution_clock::now();
+    // for(int iteration = 1; iteration <= 10000; iteration++) // version for benchmark
+
     for (;;)
     {
+        if (first_run) {
+            lat = 48665553;
+            lon = 6157109;
+            alt = 100000000;
+            speed = 15;
+            cog = 90;
+            first_run = false;
+        } else {
+            std::string filename = "../../../safe_telemetry_" + std::to_string(drone_id) + ".txt";
+            bool data_loaded = false;
+            while (!data_loaded) {
+                std::ifstream telemetry_file(filename);
+                std::string line;
+                if (telemetry_file.is_open() && std::getline(telemetry_file, line) && !line.empty()) {
+                    std::stringstream ss(line);
+                    double parsed_lat, parsed_lon, parsed_alt;
+                    char comma;
+                    if (ss >> parsed_lat >> comma >> parsed_lon >> comma >> parsed_alt) {
+                        lat = static_cast<int>(parsed_lat * 1e6);
+                        lon = static_cast<int>(parsed_lon * 1e6);
+                        alt = static_cast<int>(parsed_alt * 1e6);
+                        speed = 15;
+                        cog = 90;
+                        data_loaded = true;
+                    }
+                    telemetry_file.close();
+                }
+                if (!data_loaded) {
+                    std::cout << "Waiting for LPPD telemetry..." << std::endl;
+                    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+                }
+            }
+        }
+
+        std::string daily_salt = "";
+        std::string salt_filename = "../../../salt_" + std::to_string(drone_id) + ".txt";
+        std::ifstream salt_file(salt_filename);
+        if (salt_file.is_open()) {
+            std::getline(salt_file, daily_salt);
+            salt_file.close();
+        }
+
+        int ts = std::time(nullptr); // Timestamp
+        auto start = high_resolution_clock::now();
+
         // Setting
         element_random(r1);
         element_random(r2);
@@ -177,42 +232,7 @@ int main(int argc, char *argv[]) {
         element_pow_zn(R5, y2, rv);
         element_mul(R5, R5, tmp2_s); // R5 = y3^(rv*H(T1||T2||T3))
 
-        if (first_run) {
-            lat = 48665553;
-            lon = 6157109;
-            alt = 100000000;
-            speed = 15;
-            cog = 90;
-            first_run = false;
-        } else {
-            std::string filename = "../../../safe_telemetry_" + std::to_string(drone_id) + ".txt";
-            bool data_loaded = false;
-            while (!data_loaded) {
-                std::ifstream telemetry_file(filename);
-                std::string line;
-                if (telemetry_file.is_open() && std::getline(telemetry_file, line) && !line.empty()) {
-                    std::stringstream ss(line);
-                    double parsed_lat, parsed_lon, parsed_alt;
-                    char comma;
-                    if (ss >> parsed_lat >> comma >> parsed_lon >> comma >> parsed_alt) {
-                        lat = static_cast<int>(parsed_lat * 1e6);
-                        lon = static_cast<int>(parsed_lon * 1e6);
-                        alt = static_cast<int>(parsed_alt * 1e6);
-                        speed = 15;
-                        cog = 90;
-                        data_loaded = true;
-                    }
-                    telemetry_file.close();
-                }
-                if (!data_loaded) {
-                    std::cout << "Waiting for LPPD telemetry..." << std::endl;
-                    std::this_thread::sleep_for(std::chrono::milliseconds(500));
-                }
-            }
-        }
-
         string mes; // Message
-        int ts = std::time(nullptr); // Timestamp
 
         const unsigned char id_bytes[4] = {(drone_id >> 24), (drone_id >> 16), (drone_id >> 8), (drone_id >> 0)}; // STATIC ID
         const char latb[4] = {(lat >> 24), (lat >> 16), (lat >> 8), (lat >> 0)};                                  // Drone Latitude
@@ -225,14 +245,6 @@ int main(int argc, char *argv[]) {
         const char altub[4] = {(alt >> 24), (alt >> 16), (alt >> 8), (alt >> 0)};                                 // UAS Altitude
         const char tsb[4] = {(ts >> 24), (ts >> 16), (ts >> 8), (ts >> 0)};                                       // Timestamp
         const char es_bytes[1] = {0x01};
-
-        std::string daily_salt = "";
-        std::string salt_filename = "../../../salt_" + std::to_string(drone_id) + ".txt";
-        std::ifstream salt_file(salt_filename);
-        if (salt_file.is_open()) {
-            std::getline(salt_file, daily_salt);
-            salt_file.close();
-        }
 
         char message[41] = {
             (drone_id >> 24), (drone_id >> 16), (drone_id >> 8), (drone_id >> 0), // Static ID
@@ -287,13 +299,14 @@ int main(int argc, char *argv[]) {
         element_mul(Sv, c_H, u); // Sv = c_H*u
         element_add(Sv, Sv, rv); // Sv = Sv + rv
 
-        // something to measure
-        // auto end = high_resolution_clock::now();
-        // duration<double> diff = end - start; // this is in ticks
-        // milliseconds d = duration_cast<milliseconds>(diff); // ticks to time
+        auto end = high_resolution_clock::now();
+        // auto diff_ms = duration_cast<milliseconds>(end - start);
+        // auto diff_us = duration_cast<microseconds>(end - start);
+        // std::cout << "\033[1;33m[BENCHMARK] Generation Time: " << diff_ms.count() << " ms (" << diff_us.count() << " us)\033[0m\n";
 
-        // std::cout << diff.count() << "s\n";
-        // std::cout << d.count() << "ms\n";
+        // if (csv_file.is_open()) {
+        //     csv_file << iteration << "," << diff_us.count() << "\n";
+        // }
 
         // Write Signature on a text file
         // Convert signature to hex string
@@ -330,7 +343,13 @@ int main(int argc, char *argv[]) {
             sender.send(radio, interface);
         }
         std::cout << "[ " << interface << " ] Broadcasted A2RID Packet -> Drone: " << drone_id << " | Lat: " << (lat / 1e6) << " | Lon: " << (lon / 1e6) << " | Alt: " << (alt / 1e6) << "m" << std::endl;
-        std::this_thread::sleep_for(std::chrono::seconds(1));
+        std::this_thread::sleep_for(std::chrono::seconds(1)); // comment for faster benchmark
     }
+
+    // UNCOMMENT FOR BENCHMARK
+    // if (csv_file.is_open()) {
+    //     csv_file.close();
+    // }
+    // std::cout << "\n\033[1;32m[SUCCESS] 10,000 Benchmark iterations complete. Data saved to benchmark_results_" << drone_id << ".csv\033[0m\n";
     return 0;
 }

@@ -331,7 +331,7 @@ int main(int argc, char *argv[]) {
             sender.send(radio, interface);
         }
         std::cout << "[ " << interface << " ] Broadcasted A2RID Packet -> Drone: " << drone_id << " | Lat: " << (lat / 1e6) << " | Lon: " << (lon / 1e6) << " | Alt: " << (alt / 1e6) << "m" << std::endl;
-        std::this_thread::sleep_for(std::chrono::seconds(1));
+        std::this_thread::sleep_for(std::chrono::seconds(1)); // comment for faster benchmark
     }
     return 0;
 }

@@ -5,6 +5,8 @@
 #include <iostream>
 #include <ctime>
 #include <chrono>
+#include <fstream>
+#include <sstream>
 #include <tins/tins.h>
 #include "auxiliary.h"
 #include "arid_pdu.h"
@@ -98,6 +100,15 @@ int main(int argc, char *argv[])
     // config.set_rfmon(true);          // SIOCGIWPRIV: Argument list too long
     Sniffer sniffer(argv[1], config);
 
+    // UNCOMMENT FOR BENCHMARK
+    // int iteration = 0;
+    // std::ofstream csv_file("verification_benchmarks.csv");
+    // if (csv_file.is_open()) {
+    //     csv_file << "Iteration,Time_us\n";
+    // } else {
+    //     std::cerr << "Warning: Could not open CSV file for verification logging." << std::endl;
+    // }
+
     std::cout << "[ lo ] Police Radar ACTIVE. Listening for A2RID packets..." << std::endl;
 
     for (;;)
@@ -140,7 +151,9 @@ int main(int argc, char *argv[])
                 bool cmp_value_1 = 0;
                 bool cmp_value_2 = 0;
 
-                // auto start = high_resolution_clock::now();
+                // UNCOMMENT FOR BENCHMARK
+                //auto start = high_resolution_clock::now();
+
                 Auxiliary::SignatureFromString(sign, c_Hr, Spr, Smr, Svr, T1r, T2r, T3r, T4r, T5r, T6r, T7r);
 
                 Auxiliary::Hash_T1_T2_T3(Hr, T1r, T2r, T3r);
@@ -237,6 +250,28 @@ int main(int argc, char *argv[])
 
                 // cmp_value_2
                 cmp_value_2 = element_cmp(check_1, check_2); // 0==success
+                // UNCOMMENT FOR BENCHMARK
+                // auto end = high_resolution_clock::now();
+                // auto diff_ms = duration_cast<milliseconds>(end - start);
+                // auto diff_us = duration_cast<microseconds>(end - start);
+
+                // iteration++;
+                // std::cout << "\033[1;33m[BENCHMARK " << iteration << "] Verification Time: " << diff_ms.count() << " ms (" << diff_us.count() << " us)\033[0m\n";
+
+                // if (csv_file.is_open()) {
+                //     csv_file << iteration << "," << diff_us.count() << "\n";
+                //     csv_file.flush();
+                // }
+
+                // // FIX: Gracefully break execution and close the file when hitting 10,000 iterations
+                // if (iteration == 10000) {
+                //     std::cout << "\n\033[1;32m[SUCCESS] 10,000 Verification benchmarks logged to verification_benchmarks.csv!\033[0m\n";
+                //     if (csv_file.is_open()) {
+                //         csv_file.close();
+                //     }
+                //     return 0;
+                // }
+
                 if (cmp_value_1 == 0 && cmp_value_2 == 0) {
                     std::cout << GREEN << "\n[ V ] Valid Signature! Drone ID: " << extracted_id << RESET << std::endl;
                     std::ofstream saltfile(filename);
@@ -259,4 +294,10 @@ int main(int argc, char *argv[])
         {
         }
     }
+
+    // UNCOMMENT FOR BENCHMARK
+    // if (csv_file.is_open()) {
+    //     csv_file.close();
+    // }
+    // return 0;
 }
