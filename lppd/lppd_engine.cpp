@@ -1,3 +1,12 @@
+/**
+ * @file lppd_engine.cpp
+ * @brief core flight coordination engine managing local proximity point detection
+ *
+ * This file handles space discretization into uniform 3D grid cells, generates
+ * cryptographic localized hashes bound by a daily session salt, and checks for
+ * path cross-intersections to predict spatial collision risks
+ */
+
 #include <openssl/evp.h>
 #include <cmath>
 #include <string>
@@ -23,8 +32,11 @@ class LPPD_Engine {
         std::string salt; // the secret salt provided by A2RID
         std::deque<TrajectoryPoint> path;  // future path of drone
         std::deque<std::string> broadcast_window;  // several future steps
-
-	// generating hash with SHA-256
+    /**
+     * @brief Generating salted hash with SHA-256
+     * @param[in] input String combined from position and timestamp
+     * @return String hash
+     */
     std::string generate_hash(const std::string& input) {
         unsigned char hash[EVP_MAX_MD_SIZE];
         unsigned int hash_len = 0;
@@ -41,12 +53,19 @@ class LPPD_Engine {
         return strm.str();
     }
 
-	// adding salt to input
+    /**
+     * @brief Adding salt to input
+     * @param[in] input String of postion with timestamp
+     * @return String combined from position and timestamp + salt
+     * Can be upgraded with another salt before position and timestamp
+     */
     std::string salting(const std::string& input) {
         return input + salt;
     }
 
-    // automatic id generation during construction
+    /**
+     * @brief Automatic id generation during construction
+     */
     void set_id() {
         std::random_device rd;
         std::mt19937 gen(rd());
@@ -60,12 +79,21 @@ class LPPD_Engine {
         set_id();
     }
 
-    // getting id of cell, id is long from 0 to 9999, should be adapted in 4-digit for output
+    /**
+     * @brief Getting id of drone
+     * @return Drone ID
+    */
     long get_id() {
         return id;
     }
 
-    // getting id of cell
+    /**
+     * @brief   Rounding position values to create grid
+     * @param[in] x X-axis, longitude
+     * @param[in] y Y-axis, latitude
+     * @param[in] z Z-axis, altitude
+     * @return String in format "x.xx,y.yy,z.zz"
+     */
     std::string get_cell_id(double x, double y, double z) {
         int cell_x = std::floor(x / grid_size);
         int cell_y = std::floor(y / grid_size);
@@ -73,14 +101,28 @@ class LPPD_Engine {
         return std::to_string(cell_x) + "," + std::to_string(cell_y) + "," + std::to_string(cell_z);
     }
 
-	// generating hashed position with expected time
+	/**
+     * @brief Combination of position and timestamp
+     * @param[in] x X-axis, longitude
+     * @param[in] y Y-axis, latitude
+     * @param[in] z Z-axis, altitude
+     * @param[in] time Timestamp in format HHMMSS
+     * @return Secure cryptographic proximity hash string covering this navigation node
+     */
     std::string generate_proximity_token(double x, double y, double z, long time) {
         std::string cell_id = get_cell_id(x, y, z);
         std::string payload = cell_id + "_" + std::to_string(time);
         return generate_hash(payload);
     }
 
-	// generating hashed position with expected time, in case of being close to neighbor cells, hash of those cells would be generated
+    /**
+     * @brief In case of proximity to neighbor cell, hashes of it's position and expected time will be generated
+     * @param[in] x X-axis, longitude
+     * @param[in] y Y-axis, latitude
+     * @param[in] z Z-axis, altitude
+     * @param[in] time Timestamp in format HHMMSS
+     * @return Vector of string with tokens, as there can be several proximate cells
+     */
     std::vector<std::string> generate_neighborhood_tokens(double x, double y, double z, long time) {
         std::vector<std::string> tokens;    // list of current cell and close cell hashes
         double r_min = 1;   // minimal distance not considered critical
@@ -140,7 +182,12 @@ class LPPD_Engine {
         return tokens;
     }
 
-    // compare own hash with other's hash, point on collision
+    /**
+     * @brief Comparaison of own hash with other's hash, point on collision
+     * @param[in] my_hash Hashed path point of current drone
+     * @param[in] drone_id ID of other drone
+     * @param[in] drone_hash Hashed path point of other drone
+     */
     void compare(std::string my_hash, long drone_id, std::string drone_hash) {
         if (my_hash == drone_hash) {
             std::cout << id << " : Collision with " << drone_id << " in " << my_hash <<  std::endl;
@@ -149,7 +196,10 @@ class LPPD_Engine {
         }
     }
 
-    // generating hash of path point and storing
+    /**
+     * @brief Generating hash of path point and storing
+     * @param[in] raw_path Pointer of double-ended queue of future path
+     */
     void path_hashing_and_saving(const std::deque<TrajectoryPoint> & raw_path) {
         this->path = raw_path; // storing to class variable
         for (auto& point : this->path) { // adding hashed combination of defined path points
@@ -157,12 +207,17 @@ class LPPD_Engine {
         }
     }
 
-    // returns full path
+    /**
+     * @return Full path of drone
+     */
     std::deque<TrajectoryPoint> get_path() {
         return path;
     }
 
-    // returns only 3 seconds of future path's hash
+    /**
+     * @brief Creating broadcast window to share only 3 next seconds of flight
+     * @return Double-ended queue of 3 next seconds of flight
+     */
     std::deque<std::string> broadcast_path() {
         this->broadcast_window.clear();
         long unsigned int window_size = 3;
@@ -172,7 +227,11 @@ class LPPD_Engine {
         return this->broadcast_window;
     }
 
-    // compare drone's broadcast window with neighbor's window
+    /**
+     * @brief Comparaison of drone's broadcast window and neighbor's window
+     * @param[in] received_broadcast_window Broadcast window of other drone
+     * @return Bool of proximity in proposed time window
+     */
     bool listen_broadcast_and_analyze(const std::deque<std::string> & received_broadcast_window) {
         long unsigned int window_size = 3;
         for (long unsigned int i = 0; i < window_size && i < path.size(); i++) {
@@ -189,7 +248,9 @@ class LPPD_Engine {
         return false;
     }
 
-    // moving broadcast window
+    /**
+     * @brief Moving broadcast window
+     */
     void next_step() {
         if (!path.empty()) {
             path.pop_front();

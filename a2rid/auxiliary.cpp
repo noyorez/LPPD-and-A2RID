@@ -1,3 +1,8 @@
+/**
+ * @file auxiliary.cpp
+ * @brief Implementation of the cryptographic helper methods for the A²RID protocol.
+ */
+
 #include "auxiliary.h"
 
 string Auxiliary::Hash_g_R(element_t g, element_t R)

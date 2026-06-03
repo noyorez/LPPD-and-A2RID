@@ -34,7 +34,7 @@ int main(int argc, char* argv[]) {
     double alt = 100.0;
     double time_step = 0.0;
 
-while (true) { // infinite Live Flight Loop
+    while (true) { // infinite Live Flight Loop
         // flying in a slow circle
         double current_lat = base_lat + (sin(time_step) * 0.001);
         double current_lon = base_lon + (cos(time_step) * 0.001);
