@@ -1,3 +1,10 @@
+/**
+ * @file setup.cpp
+ * @brief Initialization routine for the A²RID Zero-Trust Airspace.
+ * @details Executed once by the Root Authority at the beginning of the protocol lifecycle.
+ * This routine generates the cryptographic pairing parameters, the Master Public Key (gpk), the Manufacturer's Secret Issuing Key (MSK), and the Police Opening Key (OK)
+ */
+
 // The Key Generation (Setup) algorithm helps to configure and setup the environment for the CL Scheme
 // ./setup < param/a.param
 

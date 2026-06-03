@@ -70,7 +70,6 @@ void Auxiliary::Hash_C(element_t res, element_t R1, element_t R2, element_t R3, 
     element_to_bytes(buf + len10, y1);
     element_to_bytes(buf + len11, y2);
     element_to_bytes(buf + len12, y3);
-    // strcpy((char*)buf+len13,mes);
     memcpy((char *)buf + len13, mes, len_mes);
 
     unsigned char hash[20];

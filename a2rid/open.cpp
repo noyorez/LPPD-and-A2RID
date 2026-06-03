@@ -1,3 +1,9 @@
+/**
+ * @file open.cpp
+ * @brief Deanonymization for rogue drone tracking.
+ * @details Executed exclusively by Police Forensics after a collision or unauthorized airspace breach. This routine uses the highly restricted Police Opening Key (OK) to strip the anonymity from a captured rogue A²RID signature, mathematically extracting the True Drone ID
+ */
+
 // How to use it
 // g++ !(setup|join|sign|verify).cpp ./sha1/*.cpp ./base58/*.cpp -o open -l pbc -l gmp -ltins
 // sudo ./open WIFI_INTERFACE < param/a.param
@@ -16,9 +22,6 @@ using namespace std;
 
 int main(int argc, char *argv[])
 {
-    // std::ofstream outfile;
-    // outfile.open("OPEN_TEST.txt", std::ios_base::app); // append instead of overwrite
-
     // Pairing
     pairing_t pairing;
 
@@ -85,7 +88,6 @@ int main(int argc, char *argv[])
     SnifferConfiguration config;            // Comment the config part if you want to test in local
     config.set_direction(PCAP_D_IN);
     config.set_immediate_mode(true);
-    //config.set_rfmon(true);               //SIOCGIWPRIV: Argument list too long
     Sniffer sniffer(argv[1], config);
 
     for (;;)
@@ -286,10 +288,6 @@ int main(int argc, char *argv[])
                     element_mul(tmp_T2, tmp_T2, check_Pi2); // T1^x1*T2^x2
                     element_div(check_Pi2, T3o, tmp_T2);    // Pi2 = T3/T1^x1*T2^x2
 
-                    // auto end = high_resolution_clock::now();
-                    // duration<double> diff = end - start; // this is in ticks
-                    // outfile << diff.count() << "\n";
-
                     string check_Pi2_str = Auxiliary::Element_to_BASE_58(check_Pi2);
                     ifstream db;
                     db.open("database.txt");
@@ -299,13 +297,11 @@ int main(int argc, char *argv[])
                     {
                         if (line.find(check_Pi2_str) != string::npos)
                         {
-                            // cout << "found: " << check_Pi2_str << "line: " << curLine/2 << endl;
                             cout << MAGENTA << "[USER]: " << curLine / 2 << RESET << endl;
                             cmp_Pi2 = 0;
                         }
                     }
 
-                    // bool cmp_Pi2 = element_cmp(Pi2, check_Pi2);//0==success
                     if (cmp_Pi2 == 0)
                     {
                         cout << YELLOW << "Opening Procedure Correct!" << RESET << endl;
@@ -324,15 +320,4 @@ int main(int argc, char *argv[])
         {
         }
     }
-
-    // Message
-    // string mes;
-
-    // GROUP ID Drone
-    // const char bytes[] = {0x43, 0x41, 0x46, 0x45}; // STATIC ID
-    // string grp_id(bytes, sizeof(bytes));
-
-    // mes.append(grp_id);
-
-    // auto start = high_resolution_clock::now();
 }

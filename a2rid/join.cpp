@@ -1,3 +1,9 @@
+/**
+ * @file join.cpp
+ * @brief Drone registration and cryptographic provisioning routine
+ * @details Executed securely at Manufacturer's factory. This routine uses Manufacturer's Secret Issuing Key to generate a unique, anonymous Secret Signing Credential (gsk_i) for a specific Drone ID, allowing it to mathematically prove it belongs to the authorized swarm without revealing its serial number
+ */
+
 // The Join protocol is executed between the issuer with input (gpk, x, y) and a prospective member i with input gpk (Master Public Key).
 
 #include <ctime>
@@ -171,9 +177,7 @@ int main()
     gskf.close();
 
     // The issuer should register the user in a List
-    // reg[i] = (Pi1, Pi2)
     string useri = Auxiliary::RegisterUserToString(Pi1, Pi2);
-	//std::ofstream usersf("database.txt");
     std::ofstream usersf;
     usersf.open("database.txt", std::ios_base::app); // append instead of overwrite
     usersf << useri;

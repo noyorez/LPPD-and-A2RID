@@ -2,6 +2,12 @@
 // g++ !(setup|join|sign|open).cpp ./sha1/*.cpp ./base58/*.cpp -o verify -l pbc -l gmp -ltins
 // sudo ./verify WIFI_INTERFACE < param/a.param
 
+/**
+ * @file verify.cpp
+ * @brief Enforcement Ground Station node for intercepting and verifying A²RID packets.
+ * @details This executable acts as the Police Radar. It utilizes libtins to sniff the local network interface for broadcasted AridPDU frames. Upon interception, it decodes the Base58 signature and executes pairing-based cryptographic verification to mathematically prove the drone's authorization status without revealing its true identity
+ */
+
 #include <iostream>
 #include <ctime>
 #include <chrono>
@@ -96,7 +102,6 @@ int main(int argc, char *argv[])
         try
         {
             Packet pkt(sniffer.next_packet());
-            // std::cout << "." << std::flush; // printing dots in same line in case of unknown packets
             const AridPDU &arid = pkt.pdu()->rfind_pdu<AridPDU>();
             if (arid.pdu_type() == PDU::USER_DEFINED_PDU)
             {
@@ -234,6 +239,7 @@ int main(int argc, char *argv[])
                     }
                 } else {
                     std::cout << RED << "\n[ X ] Signature Not Valid. Access Denied." << RESET << std::endl;
+                    // Optionally, can be upgraded with change of salt in case when drone without valid signature have valid salt, but needs overlapping dual-salt grace period, while all valid drones don’t have new salt
                 }
             }
         }

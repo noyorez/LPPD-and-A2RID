@@ -1,3 +1,9 @@
+/**
+ * @file sign.cpp
+ * @brief Active drone telemetry broadcaster and A2RID signature generator.
+ * @details This executable acts as active UAV node. It continuously reads drone's physical GPS coordinates, applies the Fiat-Shamir heuristic to generate a Zero-Knowledge Proof group signature using its Secret Signing Key, binds payload with the current Daily Salt, and broadcasts the encapsulated AridPDU over the designated network interface
+ */
+
 // How to use it
 // g++ -std=c++17 -L/usr/lib -I/usr/local/include/mavsdk !(setup|join|verify|open).cpp ./sha1/*.cpp ./base58/*.cpp -o sign -l pbc -l gmp -ltins -lmavsdk -lmavsdk_telemetry
 // sudo ./sign WIFI_INTERFACE < param/a.param

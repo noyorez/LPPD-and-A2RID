@@ -57,11 +57,10 @@ class LPPD_Engine {
      * @brief Adding salt to input
      * @param[in] input String of postion with timestamp
      * @return String combined from position and timestamp + salt
-     * Can be upgraded with another salt before position and timestamp
      */
     std::string salting(const std::string& input) {
         return input + salt;
-    }
+    } // Optionally can be upgraded with another salt before position and timestamp
 
     /**
      * @brief Automatic id generation during construction
