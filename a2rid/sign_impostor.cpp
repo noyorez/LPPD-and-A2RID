@@ -287,22 +287,8 @@ int main(int argc, char *argv[]) {
         element_mul(Sv, c_H, u); // Sv = c_H*u
         element_add(Sv, Sv, rv); // Sv = Sv + rv
 
-        // something to measure
-        // auto end = high_resolution_clock::now();
-        // duration<double> diff = end - start; // this is in ticks
-        // milliseconds d = duration_cast<milliseconds>(diff); // ticks to time
-
-        // std::cout << diff.count() << "s\n";
-        // std::cout << d.count() << "ms\n";
-
-        // Write Signature on a text file
-        // Convert signature to hex string
         string sign = Auxiliary::SignatureToString(c_H, Sp, Sm, Sv, T1, T2, T3, T4, T5, T6, T7);
         // std::cout << "Signature LEN (B58): " << sign_len << std::endl;
-
-        // std::ofstream signf("signature.txt"); // just to check
-        // signf << sign;
-        // signf.close();
 
         int16_t sign_len = sign.length();
         sign_len = ntohs(sign_len);

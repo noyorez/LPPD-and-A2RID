@@ -93,17 +93,6 @@ int main(int argc, char *argv[]) {
 
     bool first_run = true;
 
-    // UNCOMMENT FOR BENCHMARK
-    // std::ofstream csv_file("sign_benchmark_results_" + std::to_string(drone_id) + ".csv");
-    // if (csv_file.is_open()) {
-    //     csv_file << "Iteration,Time_us\n";
-    // } else {
-    //     std::cerr << "Warning: Could not open CSV file for logging." << std::endl;
-    // }
-
-    // auto start = high_resolution_clock::now();
-    // for(int iteration = 1; iteration <= 10000; iteration++) // version for benchmark
-
     for (;;)
     {
         if (first_run) {
@@ -300,22 +289,10 @@ int main(int argc, char *argv[]) {
         element_add(Sv, Sv, rv); // Sv = Sv + rv
 
         auto end = high_resolution_clock::now();
-        // auto diff_ms = duration_cast<milliseconds>(end - start);
-        // auto diff_us = duration_cast<microseconds>(end - start);
-        // std::cout << "\033[1;33m[BENCHMARK] Generation Time: " << diff_ms.count() << " ms (" << diff_us.count() << " us)\033[0m\n";
-
-        // if (csv_file.is_open()) {
-        //     csv_file << iteration << "," << diff_us.count() << "\n";
-        // }
 
         // Write Signature on a text file
         // Convert signature to hex string
         string sign = Auxiliary::SignatureToString(c_H, Sp, Sm, Sv, T1, T2, T3, T4, T5, T6, T7);
-        // std::cout << "Signature LEN (B58): " << sign_len << std::endl;
-
-        // std::ofstream signf("signature.txt"); // just to check
-        // signf << sign;
-        // signf.close();
 
         int16_t sign_len = sign.length();
         sign_len = ntohs(sign_len);
@@ -345,11 +322,5 @@ int main(int argc, char *argv[]) {
         std::cout << "[ " << interface << " ] Broadcasted A2RID Packet -> Drone: " << drone_id << " | Lat: " << (lat / 1e6) << " | Lon: " << (lon / 1e6) << " | Alt: " << (alt / 1e6) << "m" << std::endl;
         std::this_thread::sleep_for(std::chrono::seconds(1)); // comment for faster benchmark
     }
-
-    // UNCOMMENT FOR BENCHMARK
-    // if (csv_file.is_open()) {
-    //     csv_file.close();
-    // }
-    // std::cout << "\n\033[1;32m[SUCCESS] 10,000 Benchmark iterations complete. Data saved to benchmark_results_" << drone_id << ".csv\033[0m\n";
     return 0;
 }
