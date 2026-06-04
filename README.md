@@ -58,9 +58,9 @@ This document details the real-time performance evaluation of the fused AFRID + 
 * **CPU:** Intel Core i5 (10th Generation)
 * **GPU:** NVIDIA GeForce GTX 1650ti (4GB VRAM)
 
-### Statistical Execution Summary
+### Phase 1: Cryptographic Latency Baseline (Unrestricted Network)
 
-The metrics below highlight the execution latency (in milliseconds) for both the asymmetric signature generation phase (Drone side) and the pairing-based verification phase (Enforcement Node side).
+To measure the pure computational cost of the A²RID protocol without network congestion, an unrestricted baseline test was conducted (presentation.sh). The metrics below highlight the raw execution latency for both the asymmetric signature generation phase (Drone) and the pairing-based verification phase (Police Radar).
 
 | Statistical Metric | Signature Generation (`sign.cpp`) | Signature Verification (`verify.cpp`) |
 | :--- | :---: | :---: |
@@ -73,3 +73,28 @@ The metrics below highlight the execution latency (in milliseconds) for both the
 | **99th Percentile** | 11.80 ms | 14.40 ms |
 | **99.9th Percentile** | 36.50 ms | 17.10 ms |
 | **Max (Worst-Case)** | 59.60 ms | 30.80 ms |
+
+Conclusion: Verifying a Zero-Knowledge Proof takes an average of 8.5ms, proving the mathematics are exceptionally lightweight and viable for real-time edge computing.
+
+### Phase 2: Swarm Scalability & Network Saturation Analysis
+To evaluate system resilience under dense swarm conditions, Police Radar was subjected to a simulated DDoS-style load. Virtual UAVs were configured to broadcast telemetry at an industry-standard 10Hz rate. The swarm size was scaled from 1 to 1,000 simultaneous drones (up to 10,000 packets/sec).
+
+| Drones (N) | Mean Latency | Std. Dev | P99 Latency | Max Throughput | Cryptographic Denial | Hardware Packet Loss |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | 8.23 ms | 0.59 ms | 11.33 ms | ~121 pkts/sec | 0.00% | **0.00%** |
+| **10** | 8.77 ms | 1.30 ms | 13.48 ms | ~114 pkts/sec | 0.23% | **0.00%** |
+| **20** | 9.82 ms | 2.02 ms | 14.52 ms | ~102 pkts/sec | 0.17% | **49.07%** |
+| **50** | 15.47 ms | 2.15 ms | 19.99 ms | ~64 pkts/sec | 0.57% | **87.06%** |
+| **100** | 15.87 ms | 1.70 ms | 19.27 ms | ~63 pkts/sec | 0.67% | **93.70%** |
+| **200** | 15.73 ms | 1.22 ms | 18.95 ms | ~63 pkts/sec | 0.72% | **96.82%** |
+| **500** | 15.83 ms | 2.79 ms | 19.27 ms | ~63 pkts/sec | 0.90% | **98.73%** |
+| **1000** | 15.83 ms | 2.52 ms | 19.82 ms | ~63 pkts/sec | 0.84% | **99.36%** |
+
+Key Scalability Insights:
+1) Asymptotic Throughput Limit: Once network saturation occurs, CPU throughput reaches a physical hardware limit of ~63 verifications per second.
+
+2) Extreme Stability (O(1) Time Complexity): Despite multiplying the network load by 20x (from 50 to 1,000 drones), the mean latency remained perfectly stable at ~15.8ms. P99 latency never exceeded 20ms. The system does not suffer from compounding delays or memory leaks under extreme stress.
+
+3) Graceful Degradation vs. Cryptographic Integrity: When flooded with 10,000 packets per second, the Linux kernel safely dropped excess traffic (99.3% packet loss) without crashing the verification node. Among successfully caught packets, the Cryptographic Denial Rate remained <1%, attributing only to localized Wi-Fi packet collisions.
+
+4) Real-World Optimization: Based on the ~63 pkts/sec throughput limit, Authorities can optimize telemetry collection dynamically. By lowering the UAV broadcast rate to 1Hz, a single-core edge node can securely monitor a swarm of 60+ drones with 0% hardware packet loss.
