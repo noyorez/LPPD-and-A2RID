@@ -9,10 +9,10 @@ In this architecture:
 To compile and run this project, you need a Linux environment with the following installed:
 - `g++` (GCC compiler)
 - `openssl` / `libcrypto`
-- `[MAVSDK C++ Library]`(https://mavsdk.mavlink.io/main/en/cpp/)
-- `[PBC Cryptography Library]`(https://crypto.stanford.edu/pbc/times.html)
-- `[libtins]`(https://libtins.github.io/)
-- `[gps-sdr-sim]`(https://github.com/osqzss/gps-sdr-sim)
+- [`MAVSDK C++ Library`](https://mavsdk.mavlink.io/main/en/cpp/)
+- [`PBC Cryptography Library`](https://crypto.stanford.edu/pbc/times.html)
+- [`libtins`](https://libtins.github.io/)
+- [`gps-sdr-sim`](https://github.com/osqzss/gps-sdr-sim)
 - `gmp` (GNU Multiple Precision Arithmetic Library)
 
 ## Building the Environment
