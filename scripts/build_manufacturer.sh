@@ -1,4 +1,5 @@
 #!/bin/bash
+cd "$(dirname "$0")/.." || exit
 
 # specific Drone ID we want to register (you can change this number)
 DRONE_ID="105171"

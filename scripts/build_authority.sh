@@ -1,4 +1,5 @@
 #!/bin/bash
+cd "$(dirname "$0")/.." || exit
 
 set -e
 echo -e "A2RID Simulation: Authority Initialization "

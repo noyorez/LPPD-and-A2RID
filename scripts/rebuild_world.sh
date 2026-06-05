@@ -1,4 +1,5 @@
 #!/bin/bash
+cd "$(dirname "$0")/.." || exit
 
 echo -e "\n>>> [1/6] WIPING OLD FRAGMENTED ENVIRONMENT..."
 rm -rf Environment/*

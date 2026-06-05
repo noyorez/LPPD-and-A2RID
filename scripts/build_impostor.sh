@@ -1,4 +1,5 @@
 #!/bin/bash
+cd "$(dirname "$0")/.." || exit
 
 DRONE_ID="888888"
 echo -e " A2RID Simulation: Rogue Drone Initialization"

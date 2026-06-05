@@ -55,7 +55,6 @@ safe_telemetry_202428.txt
 benchmark.txt
 Doxyfile
 Environment/Police/open
-stress_test.sh
 a2rid/verification_benchmarks.csv
 a2rid/public_key.txt
 a2rid/secret_signing_key_i.txt

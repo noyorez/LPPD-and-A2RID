@@ -1,4 +1,5 @@
 #!/bin/bash
+cd "$(dirname "$0")/.." || exit
 
 sudo echo "[1/2] Starting Live LPPD Privacy Engine..."
 ./lppd/live_engine &

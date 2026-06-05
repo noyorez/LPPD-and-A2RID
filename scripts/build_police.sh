@@ -1,4 +1,5 @@
 #!/bin/bash
+cd "$(dirname "$0")/.." || exit
 
 echo -e " A2RID Simulation: Police Receiver Initialization"
 
