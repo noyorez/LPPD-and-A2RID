@@ -98,3 +98,26 @@ Key Scalability Insights:
 3) Graceful Degradation vs. Cryptographic Integrity: When flooded with 10,000 packets per second, the Linux kernel safely dropped excess traffic (99.3% packet loss) without crashing the verification node. Among successfully caught packets, the Cryptographic Denial Rate remained <1%, attributing only to localized Wi-Fi packet collisions.
 
 4) Real-World Optimization: Based on the ~63 pkts/sec throughput limit, Authorities can optimize telemetry collection dynamically. By lowering the UAV broadcast rate to 1Hz, a single-core edge node can securely monitor a swarm of 60+ drones with 0% hardware packet loss.
+
+### Phase 3: Dynamic LPPD Flight Workload (Peer-to-Mesh)
+To benchmark the decentralized computational limits of the onboard LPPD collision-avoidance engine, a single UAV was tested against increasingly dense local mesh network environments. The simulation utilized an extended 10-step predictive flight window. For every predicted path point, the engine dynamically calculated boundary proximity and generated up to 27 adjacent spatial cell hashes to guarantee rigorous 3D collision detection against all neighboring drones.
+
+| Swarm Density in Wi-Fi Range (N) | Processing Time per Cycle | Max Safe Broadcast Rate |
+| :--- | :--- | :--- |
+| **10** | 3.33 ms | 300 Hz |
+| **100** | 36.69 ms | 27 Hz |
+| **1,000** | 362.47 ms | 3 Hz |
+| **10,000** | 3669.83 ms | 0 Hz |
+
+Architectural Conclusion: In a dense, decentralized mesh swarm, physical RF constraints dictate that a single UAV will realistically only receive UDP telemetry from ~50 to 150 immediate neighbors at any given moment. The benchmark validates that the LPPD_Engine can successfully execute exhaustive 10-step, 3D boundary-risk analysis against 100 proximate drones in just ~36.7 milliseconds. Because standard multirotor telemetry operates between 1Hz and 10Hz, the onboard CPU is perfectly capable of maintaining real-time, zero-latency collision avoidance entirely locally, neutralizing the need for a centralized processing server.
+
+### Phase 4: Bulk Trajectory Pre-Computation (Flight Planning)
+To evaluate the engine's efficiency during the pre-flight planning phase, the path_hashing_and_saving() pipeline was benchmarked using a continuous trajectory of 100,000 navigation waypoints.
+
+- Total Elapsed Time: 0.422 seconds
+
+- Time per Hash: 4.22 microseconds
+
+- Max Processing Rate: ~236,542 hashes/sec
+
+Conclusion: The system achieves an accelerated hashing rate of 4.22 microseconds per point. This confirms that a UAV can cryptographically secure a massive, hours-long autonomous flight trajectory in under half a second before takeoff, ensuring zero processing delay during initial launch sequencing.

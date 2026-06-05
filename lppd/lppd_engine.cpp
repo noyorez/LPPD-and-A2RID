@@ -214,12 +214,12 @@ class LPPD_Engine {
     }
 
     /**
-     * @brief Creating broadcast window to share only 3 next seconds of flight
-     * @return Double-ended queue of 3 next seconds of flight
+     * @brief Creating broadcast window to share only 10 next seconds of flight
+     * @return Double-ended queue of 10 next seconds of flight
      */
     std::deque<std::string> broadcast_path() {
         this->broadcast_window.clear();
-        long unsigned int window_size = 3;
+        long unsigned int window_size = 10;
         for (long unsigned int i = 0; i < window_size && i < path.size(); i++) { // TODO : d
             this->broadcast_window.push_back(path[i].hash);
         }
@@ -232,7 +232,7 @@ class LPPD_Engine {
      * @return Bool of proximity in proposed time window
      */
     bool listen_broadcast_and_analyze(const std::deque<std::string> & received_broadcast_window) {
-        long unsigned int window_size = 3;
+        long unsigned int window_size = 10;
         for (long unsigned int i = 0; i < window_size && i < path.size(); i++) {
             std::vector<std::string> my_neighborhood = generate_neighborhood_tokens(path[i].x, path[i].y, path[i].z, path[i].timestamp);
             for (const auto& my_hash : my_neighborhood) {

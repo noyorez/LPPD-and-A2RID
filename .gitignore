@@ -59,3 +59,9 @@ stress_test.sh
 a2rid/verification_benchmarks.csv
 a2rid/public_key.txt
 a2rid/secret_signing_key_i.txt
+a2rid/verify_scalability_bench.cpp
+a2rid/sign_scalability_bench.cpp
+lppd/lppd_bench
+lppd/lppd_scala
+lppd/lppd_bench.cpp
+lppd/lppd_scala.cpp
