@@ -82,8 +82,17 @@ int main(int argc, char *argv[]) {
     string gsk_i = strStream.str();          // str holds the content of the file
     Auxiliary::SetSecretSigning(gsk_i, ki, ai, bi, ci);
 
+    // elements
     element_t r1, r2, T1, T2, T3, T4, T5, T6, T7, member_Pi2, u, H;
-    // Initialize Elements for 1. and 2. Signature Generation
+    element_t temp_GT;
+    element_t rp, rm, rv;
+    element_t tmp1_s, tmp2_s;
+    element_t R1, R2, R3, R4, R5;
+    element_t c_H;
+    element_t Sp, Sm, Sv;
+
+
+    // init
     element_init_GT(member_Pi2, pairing);
     element_init_Zr(r1, pairing);
     element_init_Zr(r2, pairing);
@@ -96,6 +105,22 @@ int main(int argc, char *argv[]) {
     element_init_G1(T7, pairing);
     element_init_Zr(u, pairing);
     element_init_Zr(H, pairing);
+    element_init_Zr(rp, pairing); // ro
+    element_init_Zr(rm, pairing); // mu
+    element_init_Zr(rv, pairing); // ni
+    element_init_GT(tmp1_s, pairing);
+    element_init_GT(tmp2_s, pairing);
+    element_init_GT(R1, pairing);
+    element_init_GT(R2, pairing);
+    element_init_GT(R3, pairing);
+    element_init_GT(R4, pairing);
+    element_init_GT(R5, pairing);
+    element_init_Zr(c_H, pairing);
+    element_init_Zr(Sp, pairing);
+    element_init_Zr(Sm, pairing);
+    element_init_Zr(Sv, pairing);
+    element_init_GT(temp_GT, pairing);
+
 
     bool first_run = true;
 
@@ -172,9 +197,6 @@ int main(int argc, char *argv[]) {
         Auxiliary::Hash_T1_T2_T3(H, T1, T2, T3);
 
         // compute T4
-        element_t temp_GT;
-        element_init_GT(temp_GT, pairing);
-
         element_pow_zn(temp_GT, y2, u);
         element_pow_zn(T4, y3, H);
         element_pow_zn(T4, T4, u);
@@ -182,26 +204,10 @@ int main(int argc, char *argv[]) {
 
         // Compute S as a signature of knowledge
 
-        // Set rp rm rv
-        element_t rp, rm, rv;
-        element_t tmp1_s, tmp2_s;
-        element_init_Zr(rp, pairing); // ro
-        element_init_Zr(rm, pairing); // mu
-        element_init_Zr(rv, pairing); // ni
-        element_init_GT(tmp1_s, pairing);
-        element_init_GT(tmp2_s, pairing);
-
         // Set ro, mu, ni
         element_random(rp);
         element_random(rm);
         element_random(rv);
-
-        element_t R1, R2, R3, R4, R5;
-        element_init_GT(R1, pairing);
-        element_init_GT(R2, pairing);
-        element_init_GT(R3, pairing);
-        element_init_GT(R4, pairing);
-        element_init_GT(R5, pairing);
 
         // compute R1
         element_pairing(tmp1_s, g, T7);     // e(g, T7)
@@ -273,14 +279,7 @@ int main(int argc, char *argv[]) {
         // Now, we will add the Signature LEN and then the Signature
 
         // compute c_H
-        element_t c_H;
-        element_init_Zr(c_H, pairing);
         Auxiliary::Hash_C(c_H, R1, R2, R3, R4, R5, g, gt, X, Y, h, y1, y2, y3, salted_message.data(), salted_message.size());
-
-        element_t Sp, Sm, Sv;
-        element_init_Zr(Sp, pairing);
-        element_init_Zr(Sm, pairing);
-        element_init_Zr(Sv, pairing);
 
         // compute Sp
         element_div(Sp, c_H, r1); // Sp = c_H/r1

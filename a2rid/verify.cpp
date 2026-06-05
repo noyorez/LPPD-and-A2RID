@@ -67,16 +67,38 @@ int main(int argc, char *argv[])
     element_t T1r, T2r, T3r, T4r;
     element_t T5r, T6r, T7r;
     element_t c_Hr;
+    element_t check_c_H;
     element_t Hr;
     element_t Spr;
     element_t Smr;
     element_t Svr;
+    element_t tmp_1;
+    element_t tmp_2;
+    element_t tmp_3;
+    element_t R1_;
+    element_t R2_;
+    element_t R3_;
+    element_t R4_;
+    element_t R5_, tmp_pow, tmp_div;
+    element_t check_1;
+    element_t check_2;
 
     // init
+    element_init_GT(R1_, pairing);
+    element_init_GT(R2_, pairing);
+    element_init_GT(R3_, pairing);
+    element_init_GT(R4_, pairing);
+    element_init_GT(R5_, pairing);
+    element_init_GT(tmp_div, pairing);
+    element_init_GT(tmp_1, pairing);
+    element_init_GT(tmp_2, pairing);
+    element_init_GT(tmp_3, pairing);
     element_init_GT(T1r, pairing);
     element_init_GT(T2r, pairing);
     element_init_GT(T3r, pairing);
     element_init_GT(T4r, pairing);
+    element_init_GT(check_1, pairing);
+    element_init_GT(check_2, pairing);
     element_init_G1(T5r, pairing);
     element_init_G1(T6r, pairing);
     element_init_G1(T7r, pairing);
@@ -85,6 +107,8 @@ int main(int argc, char *argv[])
     element_init_Zr(Svr, pairing);
     element_init_Zr(Hr, pairing);
     element_init_Zr(c_Hr, pairing);
+    element_init_Zr(check_c_H, pairing);
+    element_init_Zr(tmp_pow, pairing);
 
     // Networking Part
     Allocators::register_allocator<EthernetII, AridPDU>(0xa21d);
@@ -135,15 +159,6 @@ int main(int argc, char *argv[])
                 Auxiliary::Hash_T1_T2_T3(Hr, T1r, T2r, T3r);
 
                 // compute R1'
-                element_t tmp_1;
-                element_t tmp_2;
-                element_t tmp_3;
-                element_t R1_;
-                element_init_GT(R1_, pairing);
-                element_init_GT(tmp_1, pairing);
-                element_init_GT(tmp_2, pairing);
-                element_init_GT(tmp_3, pairing);
-
                 element_pairing(tmp_1, g, T7r);     // e(g, T7)
                 element_pow_zn(tmp_2, tmp_1, Spr);  // e(g, T7)^rp
                 element_pairing(tmp_1, X, T6r);     // e(X, T6)
@@ -154,25 +169,16 @@ int main(int argc, char *argv[])
                 element_div(R1_, R1_, tmp_3);       // e(g, T7)^rp / e(X, T6)^rm / e(X, T5)^H ==> e(g, T7)^rp / [e(X, T6)^rm * e(X, T5)^H]
 
                 // compute R2'
-                element_t R2_;
-                element_init_GT(R2_, pairing);
-
                 element_pow_zn(R2_, gt, Svr);     // R2 = gt^v
                 element_pow_zn(tmp_1, T1r, c_Hr); // T1^H
                 element_div(R2_, R2_, tmp_1);     // R2 = gt^v/T1^H
 
                 // compute R3'
-                element_t R3_;
-                element_init_GT(R3_, pairing);
-
                 element_pow_zn(tmp_1, h, Svr);    // h^v
                 element_pow_zn(tmp_2, T2r, c_Hr); // T2^H
                 element_sub(R3_, tmp_1, tmp_2);   // R3 = h^v- T2^H
 
                 // compute R4'
-                element_t R4_;
-                element_init_GT(R4_, pairing);
-
                 element_pow_zn(tmp_1, y1, Svr);   // y1^v
                 element_pow_zn(tmp_2, gt, Smr);   // gt^m
                 element_mul(tmp_3, tmp_1, tmp_2); // y^v * gt^m
@@ -180,11 +186,6 @@ int main(int argc, char *argv[])
                 element_sub(R4_, tmp_3, tmp_1);   // R4 = (y1^v * gt^m) - T3^H
 
                 // compute R5'
-                element_t R5_, tmp_pow, tmp_div;
-                element_init_GT(R5_, pairing);
-                element_init_Zr(tmp_pow, pairing);
-                element_init_GT(tmp_div, pairing);
-
                 element_pow_zn(R5_, y2, Svr);          // R5 = y2^v
                 element_pow_zn(tmp_div, y3, Hr);       // y3^H
                 element_pow_zn(tmp_div, tmp_div, Svr); // y3^(H*v)
@@ -193,9 +194,6 @@ int main(int argc, char *argv[])
                 element_div(R5_, R5_, tmp_div);        //  [y2^v * y3^(H*v)]/T4^H
 
                 // check c_H == c_H'
-                element_t check_c_H;
-                element_init_Zr(check_c_H, pairing);
-
                 uint32_t extracted_id = (buffer[0] << 24) | (buffer[1] << 16) | (buffer[2] << 8) | buffer[3];
                 std::string real_drone_id = std::to_string(extracted_id);
                 std::string expected_salt = "SuperSecretSalt228";
@@ -212,12 +210,6 @@ int main(int argc, char *argv[])
                 Auxiliary::Hash_C(check_c_H, R1_, R2_, R3_, R4_, R5_, g, gt, X, Y, h, y1, y2, y3, salted_payload.data(), salted_payload.size());
 
                 // check e(T 5 , Y ) == e(g, T 6 )
-                element_t check_1;
-                element_init_GT(check_1, pairing);
-
-                element_t check_2;
-                element_init_GT(check_2, pairing);
-
                 element_pairing(check_1, T5r, Y);
                 element_pairing(check_2, g, T6r);
 
