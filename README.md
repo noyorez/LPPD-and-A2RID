@@ -121,3 +121,20 @@ To evaluate the engine's efficiency during the pre-flight planning phase, the pa
 - Max Processing Rate: ~236,542 hashes/sec
 
 Conclusion: The system achieves an accelerated hashing rate of 4.22 microseconds per point. This confirms that a UAV can cryptographically secure a massive, hours-long autonomous flight trajectory in under half a second before takeoff, ensuring zero processing delay during initial launch sequencing.
+
+### Phase 5: Fixed 1% of Cryptographic Denial in overloaded Police radar.
+After Out-of-Memory data leaks risk was fixed in verify.cpp and sign.cpp by moving initialization of variables out from for loop, the next results of swarm scalability were obtained :
+
+| Drones (N) | Mean Latency | Std. Dev | P99 Latency | Max Throughput | Denial Rate | Packet Loss |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **1** | 8.40 ms | 0.63 ms | 12.18 ms | ~119 pkts/sec | **0.00%** | **0.00%** |
+| **10** | 8.80 ms | 1.34 ms | 13.49 ms | ~113 pkts/sec | **0.00%** | **0.00%** |
+| **20** | 9.98 ms | 2.20 ms | 14.84 ms | ~100 pkts/sec | **0.00%** | **49.90%** |
+| **50** | 15.23 ms | 1.77 ms | 19.27 ms | ~65 pkts/sec | **0.00%** | **86.86%** |
+| **100** | 15.49 ms | 1.17 ms | 18.65 ms | ~64 pkts/sec | **0.00%** | **93.54%** |
+| **200** | 15.75 ms | 1.26 ms | 18.84 ms | ~63 pkts/sec | **0.00%** | **96.83%** |
+| **500** | 15.43 ms | 1.32 ms | 18.62 ms | ~64 pkts/sec | **0.00%** | **98.70%** |
+| **1,000** | 15.61 ms | 3.00 ms | 19.14 ms | ~64 pkts/sec | **0.00%** | **99.36%** |
+| **10,000** | 15.40 ms | 1.06 ms | 18.49 ms | ~64 pkts/sec | **0.00%** | **99.94%** |
+
+**Conclusion:** In result, we have etty the same performance, however we got stable **0.00% Cryptographic Denial Rate** among processed packets, successfully preventing system crashes or OOM panics even during extreme 10,000-drone floods. In previous cases 0.9% denial were detected in heavy loaded cases.
