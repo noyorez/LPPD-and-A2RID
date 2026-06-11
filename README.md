@@ -79,7 +79,7 @@ Conclusion: Verifying a Zero-Knowledge Proof takes an average of 8.5ms, proving 
 ### Phase 2: Swarm Scalability & Network Saturation Analysis
 To evaluate system resilience under dense swarm conditions, Police Radar was subjected to a simulated DDoS-style load. Virtual UAVs were configured to broadcast telemetry at an industry-standard 10Hz rate. The swarm size was scaled from 1 to 1,000 simultaneous drones (up to 10,000 packets/sec).
 
-| Drones (N) | Mean Latency | Std. Dev | P99 Latency | Max Throughput | Cryptographic Denial | Hardware Packet Loss |
+| Drones (N) | Mean Latency | Std. Dev | P99 Latency | Max Throughput | Denial Rate | Packet Loss |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **1** | 8.23 ms | 0.59 ms | 11.33 ms | ~121 pkts/sec | 0.00% | **0.00%** |
 | **10** | 8.77 ms | 1.30 ms | 13.48 ms | ~114 pkts/sec | 0.23% | **0.00%** |
