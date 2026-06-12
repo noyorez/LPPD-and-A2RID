@@ -137,4 +137,4 @@ After Out-of-Memory data leaks risk was fixed in verify.cpp and sign.cpp by movi
 | **1,000** | 15.61 ms | 3.00 ms | 19.14 ms | ~64 pkts/sec | **0.00%** | **99.36%** |
 | **10,000** | 15.40 ms | 1.06 ms | 18.49 ms | ~64 pkts/sec | **0.00%** | **99.94%** |
 
-**Conclusion:** In result, we have etty the same performance, however we got stable **0.00% Cryptographic Denial Rate** among processed packets, successfully preventing system crashes or OOM panics even during extreme 10,000-drone floods. In previous cases 0.9% denial were detected in heavy loaded cases.
+**Conclusion:** In result, we have pretty the same performance, however we got stable **0.00% Cryptographic Denial Rate** among processed packets, successfully preventing system crashes or OOM panics even during extreme 10,000-drone floods. In previous cases 0.9% denial were detected in heavy loaded cases.
