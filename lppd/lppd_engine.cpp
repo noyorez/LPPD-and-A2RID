@@ -220,7 +220,7 @@ class LPPD_Engine {
     std::deque<std::string> broadcast_path() {
         this->broadcast_window.clear();
         long unsigned int window_size = 10;
-        for (long unsigned int i = 0; i < window_size && i < path.size(); i++) { // TODO : d
+        for (long unsigned int i = 0; i < window_size && i < path.size(); i++) {
             this->broadcast_window.push_back(path[i].hash);
         }
         return this->broadcast_window;

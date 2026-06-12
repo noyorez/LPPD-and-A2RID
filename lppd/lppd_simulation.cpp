@@ -37,7 +37,7 @@ int main() {
     std::cout << "drone 9 ("<< drone9.get_id() << ")" << std::endl;
     std::cout << std::endl;
 
-    // each drone checks occupation of same cell    TODO : create drone list and replace with for-for search
+    // each drone checks occupation of same cell
     drone1.compare(hash1, drone2.get_id(), hash2);
     drone1.compare(hash1, drone3.get_id(), hash3);
     std::cout << std::endl;
