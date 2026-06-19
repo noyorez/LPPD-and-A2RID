@@ -50,7 +50,7 @@ g++ -std=c++17 lppd_simulation.cpp -o lppd_sim -lcrypto
 
 ## Performance Evaluation & Benchmarking
 
-This document details the real-time performance evaluation of the fused AFRID + LPPD cryptographic framework. Testing was executed continuously over 10,000 cycles to evaluate protocol feasibility for Time-Sensitive Networks (TSN).
+This document details the real-time performance evaluation of the fused A2RID + LPPD cryptographic framework. Testing was executed continuously over 10,000 cycles to evaluate protocol feasibility for Time-Sensitive Networks (TSN).
 
 ### Hardware Test Environment
 * **OS:** Fedora Linux
