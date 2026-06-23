@@ -1,3 +1,9 @@
+// -------------------------------------------------------------------
+// Modified by Ivan Osadtsiv (2026)
+// Modifications: Integrated LPPD salt distribution and resolved
+// Pairing-Based Cryptography (PBC) Out-of-Memory leak.
+// -------------------------------------------------------------------
+
 /**
  * @file sign.cpp
  * @brief Active drone telemetry broadcaster and A2RID signature generator.

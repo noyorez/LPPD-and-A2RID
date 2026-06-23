@@ -1,3 +1,9 @@
+// -------------------------------------------------------------------
+// Modified by Ivan Osadtsiv (2026)
+// Modifications: Integrated LPPD salt distribution and resolved
+// Pairing-Based Cryptography (PBC) Out-of-Memory leak.
+// -------------------------------------------------------------------
+
 /**
  * @file open.cpp
  * @brief Deanonymization for rogue drone tracking.

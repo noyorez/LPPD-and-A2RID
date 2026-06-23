@@ -1,3 +1,9 @@
+// -------------------------------------------------------------------
+// Modified by Ivan Osadtsiv (2026)
+// Modifications: Integrated LPPD salt distribution and resolved
+// Pairing-Based Cryptography (PBC) Out-of-Memory leak.
+// -------------------------------------------------------------------
+
 // How to use it
 // g++ -std=c++17 -L/usr/lib !(setup|join|verify|open).cpp ./sha1/*.cpp ./base58/*.cpp -o sign -l pbc -l gmp -ltins
 // sudo ./sign WIFI_INTERFACE < param/a.param

@@ -1,3 +1,9 @@
+// -------------------------------------------------------------------
+// Modified by Ivan Osadtsiv (2026)
+// Modifications: Integrated LPPD salt distribution and resolved
+// Pairing-Based Cryptography (PBC) Out-of-Memory leak.
+// -------------------------------------------------------------------
+
 /**
  * @file setup.cpp
  * @brief Initialization routine for the A²RID Zero-Trust Airspace.

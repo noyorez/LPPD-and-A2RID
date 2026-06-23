@@ -177,3 +177,11 @@ If you use this combined architecture or the underlying protocols in your resear
   location = {Austin, TX, USA}
 }
 ```
+
+## Author & Acknowledgments
+
+**Ivan Osadtsiv** - *Integration Architecture, C++ LPPD Engine Development, and A2RID Optimization.*
+
+This project was developed during a research internship at the **LORIA** laboratory (SIMBIOT team), University of Lorraine, Nancy, France, under the supervision of Benjamin Phan and Matthieu Amet.
+
+This repository builds upon the foundational cryptographic research and original source code provided by Pietro Tedeschi, Eva Wisse, Savio Sciancalepore, and Roberto Di Pietro.
