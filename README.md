@@ -1,9 +1,9 @@
-# LPPD and A²RID
-This project focuses on fusion of [**Lightweight Privacy-Preserving Proximity Discovery (LPPD)**](https://dl.acm.org/doi/abs/10.1145/3627106.3627174) for remotely-controlled drones with [**Anonymous Direct Authentication and Remote Identification (A²RID)**](https://ieeexplore.ieee.org/document/10029376).
+# LPPD and A2RID
+This project focuses on fusion of [**Lightweight Privacy-Preserving Proximity Discovery (LPPD)**](https://dl.acm.org/doi/abs/10.1145/3627106.3627174) for remotely-controlled drones with [**Anonymous Direct Authentication and Remote Identification (A2RID)**](https://ieeexplore.ieee.org/document/10029376).
 
 In this architecture:
 * **LPPD** acts as navigation and collision-avoidance protocol, using lightweight SHA-256 hashing to detect proximity without broadcasting raw coordinates.
-* **A²RID** acts as gatekeeper for access authorization, mitigating spoofing and replay attacks. Furthermore, A²RID securely provisions UAVs with a dynamic, daily cryptographic `salt` and grid architecture parameters to completely neutralize Rainbow Table attacks.
+* **A2RID** acts as gatekeeper for access authorization, mitigating spoofing and replay attacks. Furthermore, A2RID securely provisions UAVs with a dynamic, daily cryptographic `salt` and grid architecture parameters to completely neutralize Rainbow Table attacks.
 
 ## Requirements
 To compile and run this project, you need a Linux environment with the following installed:
@@ -36,12 +36,12 @@ sudo ./presentation.sh
 (Sudo is required because the libtins sniffer must bind to the network interface).
 
 ### Expected Behavior in Presentation Mode:
-1) Police Radar (verify.cpp): Actively sniffs the local interface (lo by default) for A²RID packets.
-2) Authorized Drones (105171, 202428): Broadcast their initial A²RID handshake. The Police Radar verifies their group signatures, grants access, and distributes the daily salt. The drones then activate their LPPD engines, isolate their telemetry streams, and broadcast secured grid hashes.
+1) Police Radar (verify.cpp): Actively sniffs the local interface (lo by default) for A2RID packets.
+2) Authorized Drones (105171, 202428): Broadcast their initial A2RID handshake. The Police Radar verifies their group signatures, grants access, and distributes the daily salt. The drones then activate their LPPD engines, isolate their telemetry streams, and broadcast secured grid hashes.
 3) Rogue Drone (888888): Attempts to bypass the Police handshake and inject telemetry using a fake salt. The Police Radar instantly detects the cryptographic mismatch via the Fiat-Shamir heuristic and actively rejects the drone from the airspace.
 
 ## Manual LPPD Testing
-If you wish to test the underlying LPPD collision detection logic without the A²RID networking overhead, you can compile and run the standalone simulation:
+If you wish to test the underlying LPPD collision detection logic without the A2RID networking overhead, you can compile and run the standalone simulation:
 ```bash
 g++ -std=c++17 lppd_simulation.cpp -o lppd_sim -lcrypto
 ./lppd_sim
@@ -59,7 +59,7 @@ This document details the real-time performance evaluation of the fused A2RID + 
 
 ### Phase 1: Cryptographic Latency Baseline (Unrestricted Network)
 
-To measure the pure computational cost of the A²RID protocol without network congestion, an unrestricted baseline test was conducted (presentation.sh). The metrics below highlight the raw execution latency for both the asymmetric signature generation phase (Drone) and the pairing-based verification phase (Police Radar).
+To measure the pure computational cost of the A2RID protocol without network congestion, an unrestricted baseline test was conducted (presentation.sh). The metrics below highlight the raw execution latency for both the asymmetric signature generation phase (Drone) and the pairing-based verification phase (Police Radar).
 
 | Statistical Metric | Signature Generation (`sign.cpp`) | Signature Verification (`verify.cpp`) |
 | :--- | :---: | :---: |
@@ -137,3 +137,43 @@ After Out-of-Memory data leaks risk was fixed in verify.cpp and sign.cpp by movi
 | **10,000** | 15.40 ms | 1.06 ms | 18.49 ms | ~64 pkts/sec | **0.00%** | **99.94%** |
 
 **Conclusion:** In result, we have pretty the same performance, however we got stable **0.00% Cryptographic Denial Rate** among processed packets, successfully preventing system crashes or OOM panics even during extreme 10,000-drone floods. In previous cases 0.9% denial were detected in heavy loaded cases.
+
+## License and Credits
+
+This project is a fusion of two open-source protocols. Because it incorporates GPLv3-licensed code, this combined repository is distributed under the **GNU General Public License v3.0**.
+
+* **LPPD components** are originally licensed under the GNU General Public License v3.0.
+* **A2RID components** are originally licensed under the Apache License 2.0.
+
+### Disclaimer
+
+Any actions and/or activities related to the material contained within this GitHub repository are solely your responsibility. The misuse of the information in this repository can result in criminal charges brought against the persons in question. The author(s) of this repository and the original protocols will not be held responsible in the event any criminal charges are brought against any individuals misusing the information in this repository to break the law.
+
+### How to Cite
+
+If you use this combined architecture or the underlying protocols in your research, please cite the original authors:
+
+**For the A2RID Protocol:**
+```bibtex
+@article{wisse20232rid,
+  title={{$A^2RID$-Anonymous Direct Authentication and Remote Identification of Commercial Drones}},
+  author={Wisse, Eva and Tedeschi, Pietro and Sciancalepore, Savio and Di Pietro, Roberto},
+  journal={{IEEE Internet of Things Journal}},
+  year={2023},
+  publisher={IEEE}
+}
+```
+
+**For the LPPD Protocol:**
+``` bibtex
+@INPROCEEDINGS{tedeschi_acsac_2023,
+  author={Tedeschi, Pietro and Sciancalepore, Savio and Pietro, Roberto Di},
+  publisher = {Association for Computing Machinery},
+  address = {New York, NY, USA},
+  booktitle= {Proceedings of the 39th Annual Computer Security Applications Conference}, 
+  title= {{Lightweight Privacy-Preserving Proximity Discovery for Remotely-Controlled Drones}}, 
+  year={2023},
+  month ={December},
+  location = {Austin, TX, USA}
+}
+```
