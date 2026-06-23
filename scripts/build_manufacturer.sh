@@ -16,7 +16,7 @@ cp Environment/Authority/public_key.txt Environment/Manufacturer/
 cp Environment/Authority/secret_issuing_key.txt Environment/Manufacturer/
 
 echo -e "\t[3/4] Compiling Manufacturer 'join' engine..."
-g++ -std=c++17 -I. a2rid/join.cpp a2rid/auxiliary.cpp a2rid/sha1/*.cpp a2rid/base58/*.cpp -o Environment/Manufacturer/join -lpbc -lgmp -ltins -lmavsdk
+g++ -std=c++17 -I. a2rid/join.cpp a2rid/auxiliary.cpp a2rid/sha1/*.cpp a2rid/base58/*.cpp -o Environment/Manufacturer/join -lpbc -lgmp -ltins
 
 echo -e "\t[4/4] Registering Drone ID: ${DRONE_ID}..."
 cd Environment/Manufacturer

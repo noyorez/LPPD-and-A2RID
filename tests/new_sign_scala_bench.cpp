@@ -6,7 +6,7 @@
 
 // How to use it
 // should be moved to a2rid folder and renamed to sign.cpp
-// g++ -std=c++17 -L/usr/lib -I/usr/local/include/mavsdk !(setup|join|verify|open).cpp ./sha1/*.cpp ./base58/*.cpp -o sign -l pbc -l gmp -ltins -lmavsdk -lmavsdk_telemetry
+// g++ -std=c++17 -L/usr/lib !(setup|join|verify|open).cpp ./sha1/*.cpp ./base58/*.cpp -o sign -l pbc -l gmp -ltins
 // sudo ./sign WIFI_INTERFACE < param/a.param
 
 #include <ctime>

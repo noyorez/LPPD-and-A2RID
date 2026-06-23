@@ -20,8 +20,8 @@ echo -e "${BLUE}================================================================
 
 echo -e "${YELLOW}>>> Compiling fresh binaries...${NC}"
 g++ -std=c++17 -I. lppd/lppd_live_simulation.cpp -o lppd/live_engine -lcrypto
-g++ -std=c++17 -Wno-narrowing -I. a2rid/sign.cpp a2rid/auxiliary.cpp a2rid/sha1/*.cpp a2rid/base58/*.cpp -o a2rid/sign_compiled -lpbc -lgmp -ltins -lmavsdk
-g++ -std=c++17 -Wno-narrowing -I. a2rid/sign_impostor.cpp a2rid/auxiliary.cpp a2rid/sha1/*.cpp a2rid/base58/*.cpp -o a2rid/sign_impostor_compiled -lpbc -lgmp -ltins -lmavsdk
+g++ -std=c++17 -Wno-narrowing -I. a2rid/sign.cpp a2rid/auxiliary.cpp a2rid/sha1/*.cpp a2rid/base58/*.cpp -o a2rid/sign_compiled -lpbc -lgmp -ltins
+g++ -std=c++17 -Wno-narrowing -I. a2rid/sign_impostor.cpp a2rid/auxiliary.cpp a2rid/sha1/*.cpp a2rid/base58/*.cpp -o a2rid/sign_impostor_compiled -lpbc -lgmp -ltins
 
 # distribute fresh binaries to all drones
 cp a2rid/sign_compiled Environment/Drones/drone_105171/sign
